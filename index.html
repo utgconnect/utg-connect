@@ -330,5 +330,10 @@ let obj;try{obj=JSON.parse(row.body)}catch(err){return}for(let k of Object.keys(
   draw();init();setInterval(checkTyping,2000);setInterval(()=>{if(state.user&&!state.modal)refreshCentre()},60000);loadProfiles();
 })();
 </script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
  </body>
 </html>
