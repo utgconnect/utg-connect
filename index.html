@@ -352,7 +352,7 @@ let replies=[];let n=p.nextElementSibling;
 while(n&&n.dataset&&n.dataset.threaded2){replies.push(n);n=n.nextElementSibling}
 if(!replies.length)return;
 let old=p.parentNode.querySelector(`.reply-toggle[data-for="${CSS.escape(authorOf(p)+lines(p).join())}"]`);
-if(old){old.textContent=(old.dataset.open?"Hide replies":"↳ View "+replies.length+(replies.length>1?" replies":" reply"));return}
+if(old)return;
 let t=document.createElement("div");t.className="reply-toggle";
 t.dataset.for=authorOf(p)+lines(p).join();
 t.style.cssText="margin:-4px 0 10px 42px;font-size:12px;font-weight:700;color:#65676b;cursor:pointer";
