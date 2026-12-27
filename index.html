@@ -690,7 +690,7 @@ async function compressVideo(file) {
   const mime = ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4']
     .find(m => MediaRecorder.isTypeSupported(m));
   if (!mime) return file;
-  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 1000000, audioBitsPerSecond: 64000 });
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: Math.max(200000, Math.min(1000000, Math.floor(file.size/video.duration/0.227))), audioBitsPerSecond: 64000 });
   const chunks = [];
   rec.ondataavailable = e => e.data.size && chunks.push(e.data);
   const done = new Promise(res => rec.onstop = res);
