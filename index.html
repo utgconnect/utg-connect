@@ -704,8 +704,7 @@ let _prof=profile;profile=function(){let h=_prof();let blocked=[...blockedSet()]
  ${blocked.length?blocked.map(n=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><span>${escapeHtml(n)}</span><button class="btn btn-line btn-sm" data-set="block" data-name="${escapeHtml(n)}">Unblock</button></div>`).join(""):'<div class="small muted" style="padding:6px 0">Nobody blocked.</div>'}
  </div>
  <button class="btn btn-line" data-action="leave">Log out</button>
- </div></section>`}return h.replace("<h2",s+"<h2");
-// stronger blocking: people, messages, profile, sending
+</div></section>`;return h.replace("<h2",s+"<h2")};// stronger blocking: people, messages, profile, sending
 function blockedBy(n){if(!state.user)return false;let s=false;
  [...state.records].filter(r=>r.category==="block"&&r.author===n&&r.parent_id===state.user.name)
  .sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))
