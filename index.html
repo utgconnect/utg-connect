@@ -49,7 +49,6 @@ window.fetch = async function(url, opts = {}) {
     try {
       opts.body = await compressImage(opts.body);
       opts.headers = { ...opts.headers, 'Content-Type': 'image/jpeg' };
-      url = url.replace(/\.(png|jpeg|webp|gif|bmp)$/i, '.jpg');
     } catch (e) { console.log('compress failed', e); }
   }
   return _fetch(url, opts);
