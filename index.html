@@ -687,7 +687,7 @@ async function compressVideo(file) {
   const ctx = canvas.getContext('2d');
   const stream = canvas.captureStream(30);
   try { video.captureStream().getAudioTracks().forEach(t => stream.addTrack(t)); } catch {}
-  const mime = ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4']
+  const mime = ['video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']
     .find(m => MediaRecorder.isTypeSupported(m));
   if (!mime) return file;
   const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: Math.max(150000, Math.min(600000, Math.floor(file.size*4/video.duration))), audioBitsPerSecond: 64000 });
