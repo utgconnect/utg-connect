@@ -329,6 +329,27 @@ let obj;try{obj=JSON.parse(row.body)}catch(err){return}for(let k of Object.keys(
   draw();init();setInterval(checkTyping,2000);setInterval(()=>{if(state.user&&!state.modal)refreshCentre()},60000);loadProfiles();
   (function(){
 function setup(){
+document.querySelectorAll("article.post .bubble").forEach(b=>{
+if(b.dataset.actions)return;b.dataset.actions="1";
+let author=(b.querySelector("b,strong")||{}).textContent||"";
+let row=document.createElement("div");
+row.style.cssText="display:flex;gap:14px;padding:2px 14px 8px;font-size:12px;font-weight:700;color:#65676b";
+row.innerHTML=`<span style="cursor:pointer">Like</span><span style="cursor:pointer">Reply</span>`;
+let like=row.children[0],reply=row.children[1];
+like.onclick=()=>{let on=like.style.color==="rgb(24, 119, 242)";like.style.color=on?"":"#1877f2";like.textContent=on?"Like":"Liked"};
+reply.onclick=()=>{
+let a=b.closest("article.post");
+let input=a.querySelector('input[placeholder*="comment" i],textarea[placeholder*="comment" i]');
+if(!input){let c=a.querySelector('.act[data-action="comment"]');if(c)c.click();setTimeout(()=>reply.onclick(),300);return}
+input.focus();input.value="@"+author.split(" ")[0]+" "+input.value;
+};
+b.after(row);
+});
+}
+new MutationObserver(setup).observe(document.body,{childList:true,subtree:true});setup();
+})();
+  (function(){
+function setup(){
 document.querySelectorAll("article.post").forEach(a=>{
 let span=a.querySelector(".counts span");
 if(!span||span.dataset.likers)return;
