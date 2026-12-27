@@ -362,6 +362,7 @@ document.head.appendChild(css);
 function fire(action,id){let b=document.createElement("button");b.dataset.action=action;b.dataset.id=id;b.style.display="none";document.body.appendChild(b);b.click();b.remove()}
 function add(){document.querySelectorAll(".comment").forEach(c=>{let del=c.querySelector('[data-action="delete-comment"]');if(!del||c.querySelector(".cdots"))return;let b=document.createElement("button");b.className="cdots";b.textContent="⋯";b.onclick=()=>{let bg=document.createElement("div");bg.className="sheet-bg";bg.innerHTML=`<div class="sheet"><div class="sheet-card"><button data-x="edit-comment"><span class="ic">✏️</span><span>Edit comment</span></button><button data-x="delete-comment"><span class="ic">🗑️</span><span>Delete comment</span></button></div></div>`;bg.onclick=e=>{if(e.target===bg)bg.remove()};bg.querySelectorAll("[data-x]").forEach(x=>x.onclick=()=>{bg.remove();fire(x.dataset.x,del.dataset.id)});document.body.appendChild(bg)};c.appendChild(b)})}
 new MutationObserver(add).observe(document.body,{childList:true,subtree:true});add();
+(function(){let s=document.createElement("style");s.textContent=`.actions{display:flex!important;flex-wrap:nowrap!important}.act[data-action="like"],.act[data-action="comment"],.act[data-action="repost"]{display:flex!important;flex:1!important;visibility:visible!important;opacity:1!important}`;document.head.appendChild(s)})();
 })();
 })();
 })();
