@@ -328,6 +328,16 @@ let obj;try{obj=JSON.parse(row.body)}catch(err){return}for(let k of Object.keys(
   let _secList=secList;secList=function(cat,name){let list=_secList(cat,name);if(cat!=="edu"&&cat!=="exp")return list;let key=e=>{let y=String(e.years||"");let end=/present/i.test(y)?999999:(()=>{let m=[...y.matchAll(/(\d{4})-(\d{2})/g)];return m.length?+m[m.length-1][1]*100+ +m[m.length-1][2]:0})();let m=y.match(/(\d{4})-(\d{2})/);let start=m?+m[1]*100+ +m[2]:0;return end*1000000+start};return list.sort((a,b)=>key(b)-key(a))};
   draw();init();setInterval(checkTyping,2000);setInterval(()=>{if(state.user&&!state.modal)refreshCentre()},60000);loadProfiles();
   (function(){
+let css=document.createElement("style");
+css.textContent=`
+.comment{flex-wrap:wrap}
+.comment .bubble{flex:1 1 calc(100% - 42px)}
+.comment>div:not(.bubble){flex-basis:100%;margin-left:42px;padding:2px 0 0!important}
+.comment+div:not(.comment){display:none}
+`;
+document.head.appendChild(css);
+})();
+  (function(){
 function setup(){
 document.querySelectorAll("article.post .comment").forEach(c=>{
 if(c.dataset.reply)return;c.dataset.reply="1";
