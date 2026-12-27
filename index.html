@@ -328,6 +328,47 @@ let obj;try{obj=JSON.parse(row.body)}catch(err){return}for(let k of Object.keys(
   let _secList=secList;secList=function(cat,name){let list=_secList(cat,name);if(cat!=="edu"&&cat!=="exp")return list;let key=e=>{let y=String(e.years||"");let end=/present/i.test(y)?999999:(()=>{let m=[...y.matchAll(/(\d{4})-(\d{2})/g)];return m.length?+m[m.length-1][1]*100+ +m[m.length-1][2]:0})();let m=y.match(/(\d{4})-(\d{2})/);let start=m?+m[1]*100+ +m[2]:0;return end*1000000+start};return list.sort((a,b)=>key(b)-key(a))};
   draw();init();setInterval(checkTyping,2000);setInterval(()=>{if(state.user&&!state.modal)refreshCentre()},60000);loadProfiles();
   (function(){
+function lines(c){return c.querySelector(".bubble").innerText.split("\n").map(x=>x.trim()).filter(Boolean)}
+function authorOf(c){return (c.querySelector(".bubble b")||{}).textContent||""}
+function mentionOf(c){let l=lines(c).find(x=>x.startsWith("@"));return l?l.match(/^@(\S+)/)[1]:null}
+function setup(){
+document.querySelectorAll("article.post .thread").forEach(thread=>{
+let comments=[...thread.querySelectorAll(":scope > .comment")];
+comments.forEach((c,i)=>{
+if(c.dataset.threaded2)return;
+let name=mentionOf(c);if(!name)return;
+let primaries=comments.filter(x=>x!==c&&!mentionOf(x)&&authorOf(x).split(" ")[0]===name);
+if(!primaries.length)return;
+let before=primaries.filter(x=>comments.indexOf(x)<i);
+let target=before.length?before[before.length-1]:primaries[0];
+c.dataset.threaded2="1";c.style.marginLeft="42px";c.style.display="none";
+let av=c.querySelector("img,.avatar");if(av){av.style.width="24px";av.style.height="24px"}
+let after=target;
+while(after.nextElementSibling&&after.nextElementSibling.dataset&&after.nextElementSibling.dataset.threaded2)after=after.nextElementSibling;
+after.after(c);
+});
+thread.querySelectorAll(":scope > .comment:not([data-threaded2])").forEach(p=>{
+let replies=[];let n=p.nextElementSibling;
+while(n&&n.dataset&&n.dataset.threaded2){replies.push(n);n=n.nextElementSibling}
+if(!replies.length)return;
+let old=p.parentNode.querySelector(`.reply-toggle[data-for="${CSS.escape(authorOf(p)+lines(p).join())}"]`);
+if(old){old.textContent=(old.dataset.open?"Hide replies":"↳ View "+replies.length+(replies.length>1?" replies":" reply"));return}
+let t=document.createElement("div");t.className="reply-toggle";
+t.dataset.for=authorOf(p)+lines(p).join();
+t.style.cssText="margin:-4px 0 10px 42px;font-size:12px;font-weight:700;color:#65676b;cursor:pointer";
+t.textContent="↳ View "+replies.length+(replies.length>1?" replies":" reply");
+t.onclick=()=>{
+let open=t.dataset.open==="1";t.dataset.open=open?"":"1";
+replies.forEach(r=>r.style.display=open?"none":"flex");
+t.textContent=open?"↳ View "+replies.length+(replies.length>1?" replies":" reply"):"Hide replies";
+};
+replies[replies.length-1].after(t);
+});
+});
+}
+new MutationObserver(setup).observe(document.body,{childList:true,subtree:true});setup();
+})();
+  (function(){
 function bodyOf(c){
 let b=c.querySelector(".bubble");if(!b)return "";
 let parts=b.innerText.split("\n").filter(x=>x.trim());
