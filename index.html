@@ -328,6 +328,34 @@ let obj;try{obj=JSON.parse(row.body)}catch(err){return}for(let k of Object.keys(
   let _secList=secList;secList=function(cat,name){let list=_secList(cat,name);if(cat!=="edu"&&cat!=="exp")return list;let key=e=>{let y=String(e.years||"");let end=/present/i.test(y)?999999:(()=>{let m=[...y.matchAll(/(\d{4})-(\d{2})/g)];return m.length?+m[m.length-1][1]*100+ +m[m.length-1][2]:0})();let m=y.match(/(\d{4})-(\d{2})/);let start=m?+m[1]*100+ +m[2]:0;return end*1000000+start};return list.sort((a,b)=>key(b)-key(a))};
   draw();init();setInterval(checkTyping,2000);setInterval(()=>{if(state.user&&!state.modal)refreshCentre()},60000);loadProfiles();
   (function(){
+let obs;
+function setup(){
+obs.disconnect();
+document.querySelectorAll("article.post .post-body").forEach(b=>{
+if(b.dataset.seemore)return;
+let text=b.innerText.trim();
+if(text.length<=220)return;
+b.dataset.seemore="1";
+let full=b.innerHTML;
+function cut(){
+b.textContent=text.slice(0,200).trim()+"... ";
+let s=document.createElement("span");
+s.textContent="see more";s.style.cssText="font-weight:700;cursor:pointer;color:#65676b";
+s.onclick=expand;b.appendChild(s);
+}
+function expand(){
+b.innerHTML=full+" ";
+let s=document.createElement("span");
+s.textContent="see less";s.style.cssText="font-weight:700;cursor:pointer;color:#65676b";
+s.onclick=cut;b.appendChild(s);
+}
+cut();
+});
+obs.observe(document.body,{childList:true,subtree:true});
+}
+obs=new MutationObserver(setup);setup();
+})();
+  (function(){
 function lines(c){return c.querySelector(".bubble").innerText.split("\n").map(x=>x.trim()).filter(Boolean)}
 function authorOf(c){return (c.querySelector(".bubble b")||{}).textContent||""}
 function mentionOf(c){let l=lines(c).find(x=>x.startsWith("@"));return l?l.match(/^@(\S+)/)[1]:null}
