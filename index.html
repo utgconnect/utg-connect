@@ -692,7 +692,7 @@ let _up=userProfile;userProfile=function(){let h=_up();let name=state.viewUser||
 let _prof=profile;profile=function(){let h=_prof();let blocked=[...blockedSet()];
  let soundOn=localStorage.getItem("utg_sound")!=="0";
  let opts=AUDS.map(a=>`<option ${a===(localStorage.getItem("utg_aud")||"All")?"selected":""}>${a}</option>`).join("");
- return h+`<section class="card canva-card" style="padding:16px;margin-top:10px">
+ let s=`<section class="card canva-card" style="padding:16px;margin-top:10px">
  <h2 style="margin:4px 0 12px">⚙️ Settings</h2>
  <div style="display:grid;gap:10px">
  <button class="btn btn-line" data-action="edit-profile">✏️ Edit profile</button>
@@ -704,8 +704,27 @@ let _prof=profile;profile=function(){let h=_prof();let blocked=[...blockedSet()]
  ${blocked.length?blocked.map(n=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><span>${escapeHtml(n)}</span><button class="btn btn-line btn-sm" data-set="block" data-name="${escapeHtml(n)}">Unblock</button></div>`).join(""):'<div class="small muted" style="padding:6px 0">Nobody blocked.</div>'}
  </div>
  <button class="btn btn-line" data-action="leave">Log out</button>
- </div></section>`};
-// settings actions
+ </div></section>`}return h.replace("<h2",s+"<h2");
+// stronger blocking: people, messages, profile, sending
+function blockedBy(n){if(!state.user)return false;let s=false;
+ [...state.records].filter(r=>r.category==="block"&&r.author===n&&r.parent_id===state.user.name)
+ .sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))
+ .forEach(r=>s=r.body==="__block__");return s}
+let _rp=realPeople;realPeople=function(){let b=blockedSet();
+ return _rp().filter(p=>!b.has(p[0]))};
+let _msg=messages;messages=function(){let b=blockedSet();let old=state.records;
+ state.records=old.filter(r=>!(r.category==="dm"&&(b.has(r.author)||b.has(r.parent_id))));
+ let h=_msg();state.records=old;
+ if(state.chat&&b.has(state.chat))h+=`<section class="card" style="padding:16px;margin-top:10px">🚫 You blocked ${escapeHtml(state.chat)}. Unblock them in Settings to message again.</section>`;
+ return h};
+let _up2=userProfile;userProfile=function(){let b=blockedSet();
+ if(!b.has(state.viewUser))return _up2();let old=state.records;
+ state.records=old.filter(r=>r.author!==state.viewUser||r.category==="block");
+ let h=_up2();state.records=old;return h};
+let _cr2=createRecord;createRecord=async function(rec){
+ if(rec.category==="dm"&&blockedSet().has(rec.parent_id)){toast("You blocked "+rec.parent_id);return}
+ if(rec.category==="dm"&&blockedBy(rec.parent_id)){toast("You can't message "+rec.parent_id);return}
+ return _cr2(rec)};// settings actions
 document.addEventListener("click",async e=>{
  let b=e.target.closest("[data-set]");if(!b)return;e.stopImmediatePropagation();
  let act=b.dataset.set;
