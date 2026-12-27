@@ -47,8 +47,11 @@ const _fetch = window.fetch;
 window.fetch = async function(url, opts = {}) {
   if (typeof url === 'string' && url.includes('/storage/v1/object/') && !url.includes('/object/public/') && opts.body && opts.body.type && opts.body.type.startsWith('image/')) {
     try {
-      opts.body = await compressImage(opts.body);
-      opts.headers = { ...opts.headers, 'Content-Type': 'image/jpeg' };
+        const isVideo = opts.body?.type?.startsWith('video/');
+      const compressed = isVideo ? await compressVideo(opts.body) : await compressImage(opts.body);
+      opts.body = compressed;
+      opts.headers = { ...opts.headers, 'Content-Type': compressed.type };
+      if (isVideo) url = url.replace(/\.[a-z0-9]+(\?|$)/i, (compressed.type.includes('mp4') ? '.mp4' : '.webm') + '$1');
     } catch (e) { console.log('compress failed', e); }
   }
   return _fetch(url, opts);
@@ -670,6 +673,35 @@ async function compressImage(file, maxSize = 1080, quality = 0.8) {
   canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
   const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', quality));
   return new File([blob], 'photo.jpg', { type: 'image/jpeg' });
+}
+async function compressVideo(file) {
+  if (!window.MediaRecorder || file.size < 5 * 1024 * 1024) return file;
+  const url = URL.createObjectURL(file);
+  const video = document.createElement('video');
+  video.src = url; video.muted = true; video.playsInline = true;
+  await new Promise((res, rej) => { video.onloadedmetadata = res; video.onerror = rej; });
+  const scale = Math.min(1, 720 / video.videoWidth);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(video.videoWidth * scale / 2) * 2;
+  canvas.height = Math.round(video.videoHeight * scale / 2) * 2;
+  const ctx = canvas.getContext('2d');
+  const stream = canvas.captureStream(30);
+  try { video.captureStream().getAudioTracks().forEach(t => stream.addTrack(t)); } catch {}
+  const mime = ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4']
+    .find(m => MediaRecorder.isTypeSupported(m));
+  if (!mime) return file;
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 1000000, audioBitsPerSecond: 64000 });
+  const chunks = [];
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  const done = new Promise(res => rec.onstop = res);
+  const draw = () => { ctx.drawImage(video, 0, 0, canvas.width, canvas.height); if (!video.ended) requestAnimationFrame(draw); };
+  video.onended = () => rec.stop();
+  rec.start(1000); draw(); await video.play();
+  await done; URL.revokeObjectURL(url);
+  const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+  const out = new File(chunks, file.name.replace(/\.[^.]+$/, '.' + ext), { type: mime.split(';')[0] });
+  console.log('video', file.size, '->', out.size);
+  return out.size < file.size ? out : file;
 }
 </script>
  
