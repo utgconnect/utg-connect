@@ -363,6 +363,33 @@ function fire(action,id){let b=document.createElement("button");b.dataset.action
 function add(){document.querySelectorAll(".comment").forEach(c=>{let del=c.querySelector('[data-action="delete-comment"]');if(!del||c.querySelector(".cdots"))return;let b=document.createElement("button");b.className="cdots";b.textContent="⋯";b.onclick=()=>{let bg=document.createElement("div");bg.className="sheet-bg";bg.innerHTML=`<div class="sheet"><div class="sheet-card"><button data-x="edit-comment"><span class="ic">✏️</span><span>Edit comment</span></button><button data-x="delete-comment"><span class="ic">🗑️</span><span>Delete comment</span></button></div></div>`;bg.onclick=e=>{if(e.target===bg)bg.remove()};bg.querySelectorAll("[data-x]").forEach(x=>x.onclick=()=>{bg.remove();fire(x.dataset.x,del.dataset.id)});document.body.appendChild(bg)};c.appendChild(b)})}
 new MutationObserver(add).observe(document.body,{childList:true,subtree:true});add();
 (function(){let s=document.createElement("style");s.textContent=`.actions{display:flex!important;flex-wrap:nowrap!important}.act[data-action="like"],.act[data-action="comment"],.act[data-action="repost"]{display:flex!important;flex:1!important;visibility:visible!important;opacity:1!important}`;document.head.appendChild(s)})();
+(function(){
+let css=document.createElement("style");
+css.textContent=`.react-bar{position:absolute;left:10px;bottom:52px;background:#fff;border-radius:99px;box-shadow:0 4px 18px #0003;padding:6px 10px;display:flex;gap:6px;z-index:40}.react-bar button{border:0;background:none;font-size:26px;cursor:pointer;padding:2px;transition:transform .15s}.react-bar button:active{transform:scale(1.35)}`;
+document.head.appendChild(css);
+function setup(){
+document.querySelectorAll('article.post').forEach(a=>{
+let like=a.querySelector('.act[data-action="like"]');
+let reacts=[...a.querySelectorAll('button[data-action="react"]')];
+if(!like||!reacts.length||like.dataset.lp)return;
+like.dataset.lp="1";
+reacts.forEach(r=>r.style.display="none");
+let timer=null,long=false;
+like.addEventListener("pointerdown",()=>{long=false;timer=setTimeout(()=>{long=true;show(a,reacts)},450)});
+["pointerup","pointerleave","pointercancel"].forEach(ev=>like.addEventListener(ev,()=>clearTimeout(timer)));
+like.addEventListener("click",e=>{if(long){e.stopImmediatePropagation();e.preventDefault();long=false}},true);
+like.addEventListener("contextmenu",e=>e.preventDefault());
+});
+}
+function show(a,reacts){
+a.querySelector(".react-bar")?.remove();
+let bar=document.createElement("div");bar.className="react-bar";
+reacts.forEach(r=>{let b=document.createElement("button");b.textContent=r.textContent.trim().split(" ")[0];b.onclick=()=>{r.click();bar.remove()};bar.appendChild(b)});
+a.appendChild(bar);
+setTimeout(()=>document.addEventListener("click",function h(e){if(!bar.contains(e.target)){bar.remove();document.removeEventListener("click",h)}}),50);
+}
+new MutationObserver(setup).observe(document.body,{childList:true,subtree:true});setup();
+})();
 })();
 })();
 })();
