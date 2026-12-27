@@ -328,6 +328,31 @@ let obj;try{obj=JSON.parse(row.body)}catch(err){return}for(let k of Object.keys(
   let _secList=secList;secList=function(cat,name){let list=_secList(cat,name);if(cat!=="edu"&&cat!=="exp")return list;let key=e=>{let y=String(e.years||"");let end=/present/i.test(y)?999999:(()=>{let m=[...y.matchAll(/(\d{4})-(\d{2})/g)];return m.length?+m[m.length-1][1]*100+ +m[m.length-1][2]:0})();let m=y.match(/(\d{4})-(\d{2})/);let start=m?+m[1]*100+ +m[2]:0;return end*1000000+start};return list.sort((a,b)=>key(b)-key(a))};
   draw();init();setInterval(checkTyping,2000);setInterval(()=>{if(state.user&&!state.modal)refreshCentre()},60000);loadProfiles();
   (function(){
+function bodyOf(c){
+let b=c.querySelector(".bubble");if(!b)return "";
+let parts=b.innerText.split("\n").filter(x=>x.trim());
+return parts.slice(1).join(" ").trim();
+}
+function setup(){
+document.querySelectorAll("article.post .thread").forEach(thread=>{
+let comments=[...thread.querySelectorAll(":scope > .comment")];
+comments.forEach(c=>{
+if(c.dataset.threaded)return;
+let m=bodyOf(c).match(/^@(\S+)/);if(!m)return;
+let target=comments.find(x=>x!==c&&((x.querySelector(".bubble b")||{}).textContent||"").split(" ")[0]===m[1]);
+if(!target)return;
+c.dataset.threaded="1";
+c.style.marginLeft="42px";
+let av=c.querySelector("img,.avatar");if(av){av.style.width="24px";av.style.height="24px"}
+let after=target;
+while(after.nextElementSibling&&after.nextElementSibling.dataset&&after.nextElementSibling.dataset.threaded)after=after.nextElementSibling;
+after.after(c);
+});
+});
+}
+new MutationObserver(setup).observe(document.body,{childList:true,subtree:true});setup();
+})();
+  (function(){
 let css=document.createElement("style");
 css.textContent=`
 .comment{flex-wrap:wrap}
