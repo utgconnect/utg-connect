@@ -327,6 +327,35 @@ if(b.dataset.action==="del-sec2"){if(!confirm("Delete this entry from your profi
 let obj;try{obj=JSON.parse(row.body)}catch(err){return}for(let k of Object.keys(obj)){let v=prompt(k,obj[k]);if(v===null)return;obj[k]=v}let r=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/rest/v1/records?record_id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl",Authorization:"Bearer "+localStorage.getItem("utg_token"),"Content-Type":"application/json"},body:JSON.stringify({body:JSON.stringify(obj)})});if(r.ok){row.body=JSON.stringify(obj);draw();toast("Saved to database")}else toast("Save failed "+r.status)},true);
   let _secList=secList;secList=function(cat,name){let list=_secList(cat,name);if(cat!=="edu"&&cat!=="exp")return list;let key=e=>{let y=String(e.years||"");let end=/present/i.test(y)?999999:(()=>{let m=[...y.matchAll(/(\d{4})-(\d{2})/g)];return m.length?+m[m.length-1][1]*100+ +m[m.length-1][2]:0})();let m=y.match(/(\d{4})-(\d{2})/);let start=m?+m[1]*100+ +m[2]:0;return end*1000000+start};return list.sort((a,b)=>key(b)-key(a))};
   draw();init();setInterval(checkTyping,2000);setInterval(()=>{if(state.user&&!state.modal)refreshCentre()},60000);loadProfiles();
+(function(){
+let css=document.createElement("style");
+css.textContent=`.post{position:relative}.dots{position:absolute;top:10px;right:10px;border:0;background:none;font-size:22px;font-weight:800;color:#5E6B63;cursor:pointer;padding:2px 8px}.sheet-bg{position:fixed;inset:0;background:#0008;z-index:90;display:flex;align-items:flex-end}.sheet{background:#f0f2f5;width:100%;border-radius:18px 18px 0 0;padding:10px 12px 22px;max-height:88vh;overflow:auto}.sheet:before{content:"";display:block;width:44px;height:5px;border-radius:99px;background:#b9bec4;margin:2px auto 12px}.sheet-card{background:#fff;border-radius:14px;padding:6px 0}.sheet button{display:flex;gap:16px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:13px 18px;font-size:16px;cursor:pointer}.sheet button:active{background:#f0f2f5}.sheet .ic{font-size:21px;width:26px;text-align:center}.sheet small{display:block;color:#65676b;font-size:13px;margin-top:2px}`;
+document.head.appendChild(css);
+function addDots(){document.querySelectorAll("article.post").forEach(a=>{if(a.querySelector(".dots"))return;let b=document.createElement("button");b.className="dots";b.textContent="⋯";b.onclick=()=>openSheet(a.id.replace("post-",""));a.appendChild(b)})}
+new MutationObserver(addDots).observe(document.body,{childList:true,subtree:true});addDots();
+function openSheet(id){
+let rec=state.records.find(r=>r.record_id===id);if(!rec)return;
+let mine=rec.author===state.user.name;
+let bg=document.createElement("div");bg.className="sheet-bg";
+bg.innerHTML=`<div class="sheet"><div class="sheet-card">
+<button data-x="save"><span class="ic">🔖</span><span>${state.saved.has(id)?"Unsave post":"Save post"}<small>${state.saved.has(id)?"Remove from your saved items.":"Add this to your saved items."}</small></span></button>
+<button data-x="share"><span class="ic">↪️</span><span>Share</span></button>
+${mine?`<button data-x="edit"><span class="ic">✏️</span><span>Edit post</span></button>
+<button data-x="delete"><span class="ic">🗑️</span><span>Move to recycle bin<small>Deletes the post permanently.</small></span></button>`:""}
+<button data-x="copy"><span class="ic">🔗</span><span>Copy link</span></button>
+</div></div>`;
+bg.onclick=e=>{if(e.target===bg)bg.remove()};
+bg.querySelectorAll("[data-x]").forEach(b=>b.onclick=async()=>{
+let x=b.dataset.x;bg.remove();
+if(x==="save"){state.saved.has(id)?state.saved.delete(id):state.saved.add(id);localStorage.setItem("utg_saved",JSON.stringify([...state.saved]));toast(state.saved.has(id)?"Post saved":"Removed from saved");draw()}
+if(x==="copy"){await navigator.clipboard.writeText(location.origin+location.pathname+"#post-"+id);toast("Link copied")}
+if(x==="share"){let data={title:"UTG Connect",text:rec.body,url:location.origin+location.pathname+"#post-"+id};if(navigator.share)navigator.share(data).catch(()=>{});else{await navigator.clipboard.writeText(data.url);toast("Link copied")}}
+if(x==="edit"){let post=posts().find(p=>p.id===id);if(!post)return;state.draft=post.text;state.type=post.type;state.editing=id;state.modal=true;draw();$("#post-text")?.focus()}
+if(x==="delete"){if(!confirm("Delete this post?"))return;let r=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/rest/v1/records?record_id=eq."+encodeURIComponent(id),{method:"DELETE",headers:{apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl",Authorization:"Bearer "+localStorage.getItem("utg_token")}});if(r.ok){state.records=state.records.filter(y=>y.record_id!==id);toast("Post deleted");draw()}else toast("Delete failed "+r.status)}
+});
+document.body.appendChild(bg);
+}
+})();
 })();
 </script>
 <script>
