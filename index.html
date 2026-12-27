@@ -631,7 +631,7 @@ async function compressImage(file, maxSize = 1080, quality = 0.8) {
 }
 const _fetch = window.fetch;
 window.fetch = async function(url, opts = {}) {
-  if (typeof url === 'string' && url.includes('/storage/v1/object/') && !url.includes('/public/') && opts.body && opts.body.type && opts.body.type.startsWith('image/')) {
+  if (typeof url === 'string' && url.includes('/storage/v1/object/') && !url.includes('/object/') && opts.body && opts.body.type && opts.body.type.startsWith('image/')) {
     try {
       opts.body = await compressImage(opts.body);
       opts.headers = { ...opts.headers, 'Content-Type': 'image/jpeg' };
