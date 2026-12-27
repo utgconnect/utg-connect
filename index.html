@@ -705,5 +705,81 @@ async function compressVideo(file) {
 }
 </script>
  
+ <script>
+// ===== Settings, Blocking, Post Audience =====
+(function(){
+const AUDS=["All","Connections","Students","Lecturers","Alumni","Professionals","Organizations"];
+const ROLEMAP={Students:"Student",Lecturers:"Lecturer",Alumni:"Alumni",Professionals:"Professional",Organizations:"Organization"};
+let chosenAud=localStorage.getItem("utg_aud")||"All";
+function blockedSet(){let s=new Set();if(!state.user)return s;
+ [...state.records].filter(r=>r.category==="block"&&r.author===state.user.name)
+ .sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))
+ .forEach(r=>r.body==="__block__"?s.add(r.parent_id):s.delete(r.parent_id));return s}
+function canSee(p){if(!state.user)return true;if(p.author===state.user.name)return true;
+ if(blockedSet().has(p.author))return false;
+ let aud=(p.parent||"").startsWith("aud:")?p.parent.slice(4):"All";
+ if(aud==="All"||!aud)return true;
+ if(aud==="Connections")return state.connections.has(p.author);
+ return ROLEMAP[aud]===state.user.role}
+// filter feed
+let _posts=posts;posts=function(){return _posts().filter(canSee)};
+// sounds on/off
+let _sound=playSound;playSound=function(a){if(localStorage.getItem("utg_sound")==="0")return;_sound(a)};
+// stamp audience on new main posts
+let _create=createRecord;createRecord=async function(rec){
+ if(rec.record_type==="post"&&rec.category!=="story"&&!rec.parent_id&&chosenAud!=="All")rec.parent_id="aud:"+chosenAud;
+ return _create(rec)};
+// audience dropdown in composer
+let _modal=modal;modal=function(){let h=_modal();
+ let opts=AUDS.map(a=>`<option ${a===chosenAud?"selected":""}>${a}</option>`).join("");
+ return h.replace("· Public",`· <select id="post-aud" style="border:1px solid #ccc;border-radius:8px;padding:2px 6px">${opts}</select>`)};
+document.addEventListener("change",e=>{if(e.target.id==="post-aud")chosenAud=e.target.value;
+ if(e.target.id==="set-aud"){chosenAud=e.target.value;localStorage.setItem("utg_aud",chosenAud);toast("Default audience: "+chosenAud)}});
+// block button on other profiles
+let _up=userProfile;userProfile=function(){let h=_up();let name=state.viewUser||"";
+ if(!name||(state.user&&name===state.user.name))return h;
+ let blocked=blockedSet().has(name);
+ return h+`<section class="card canva-card" style="padding:16px;margin-top:10px">
+ <button class="btn btn-line" data-set="block" data-name="${escapeHtml(name)}">${blocked?"Unblock":"🚫 Block"} ${escapeHtml(name)}</button></section>`};
+// settings section on my profile
+let _prof=profile;profile=function(){let h=_prof();let blocked=[...blockedSet()];
+ let soundOn=localStorage.getItem("utg_sound")!=="0";
+ let opts=AUDS.map(a=>`<option ${a===(localStorage.getItem("utg_aud")||"All")?"selected":""}>${a}</option>`).join("");
+ return h+`<section class="card canva-card" style="padding:16px;margin-top:10px">
+ <h2 style="margin:4px 0 12px">⚙️ Settings</h2>
+ <div style="display:grid;gap:10px">
+ <button class="btn btn-line" data-action="edit-profile">✏️ Edit profile</button>
+ <button class="btn btn-line" data-set="password">🔑 Change password</button>
+ <button class="btn btn-line" data-set="sound">${soundOn?"🔊 Sounds: On":"🔇 Sounds: Off"}</button>
+ <label class="small">Default post audience
+ <select id="set-aud" class="input" style="margin-top:6px">${opts}</select></label>
+ <div><b>🚫 Blocked people</b>
+ ${blocked.length?blocked.map(n=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><span>${escapeHtml(n)}</span><button class="btn btn-line btn-sm" data-set="block" data-name="${escapeHtml(n)}">Unblock</button></div>`).join(""):'<div class="small muted" style="padding:6px 0">Nobody blocked.</div>'}
+ </div>
+ <button class="btn btn-line" data-action="leave">Log out</button>
+ </div></section>`};
+// settings actions
+document.addEventListener("click",async e=>{
+ let b=e.target.closest("[data-set]");if(!b)return;e.stopImmediatePropagation();
+ let act=b.dataset.set;
+ if(act==="sound"){let on=localStorage.getItem("utg_sound")!=="0";
+  localStorage.setItem("utg_sound",on?"0":"1");draw();return}
+ if(act==="block"){let name=b.dataset.name;let blocked=blockedSet().has(name);
+  if(!blocked&&!confirm("Block "+name+"? Their posts will disappear from your feed."))return;
+  let rec={record_type:"comment",record_id:"b"+Date.now(),author:state.user.name,
+   role:state.user.role,category:"block",body:blocked?"__unblock__":"__block__",
+   parent_id:name,created_at:new Date().toISOString()};
+  state.records.push(rec);draw();await createRecord(rec);
+  toast(blocked?"Unblocked "+name:"Blocked "+name);draw();return}
+ if(act==="password"){let np=prompt("Enter your new password (at least 6 characters)");
+  if(!np)return;if(np.length<6){alert("Password too short.");return}
+  let r=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/auth/v1/user",
+   {method:"PUT",headers:{apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl",
+   Authorization:"Bearer "+localStorage.getItem("utg_token"),"Content-Type":"application/json"},
+   body:JSON.stringify({password:np})});
+  alert(r.ok?"Password changed.":"Failed. Try again.");return}
+},true);
+})();
+</script>
  </body>
 </html>
