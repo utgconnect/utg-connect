@@ -2,6 +2,38 @@
 <html lang="en">
   <head>
     <script>
+const _origFetch = window.fetch.bind(window);
+window.fetch = async (url, opts = {}) => {
+  try {
+    const u = typeof url === 'string' ? url : url.url;
+    if (u.includes('/storage/v1/object/') && !u.includes('/object/public/') && opts.body) {
+      let file = null, formKey = null;
+      if (opts.body instanceof Blob && opts.body.type.startsWith('image/')) file = opts.body;
+      else if (opts.body instanceof FormData) {
+        for (const [k, v] of opts.body.entries()) if (v instanceof File && v.type.startsWith('image/')) { file = v; formKey = k; }
+      }
+      if (file && file.type !== 'image/gif') {
+        const bmp = await createImageBitmap(file);
+        const scale = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+        if (blob && blob.size < file.size) {
+          console.log('compressed', file.size, '->', blob.size);
+          if (formKey) opts.body.set(formKey, blob, 'photo.jpg');
+          else {
+            const h = new Headers(opts.headers || {}); h.set('content-type', 'image/jpeg');
+            opts = { ...opts, body: blob, headers: h };
+          }
+        }
+      }
+    }
+  } catch (e) { console.warn('compress failed', e); }
+  return _origFetch(url, opts);
+};
+</script>
+    <script>
 async function compressImage(file, maxSize = 1080, quality = 0.8) {
   const img = await createImageBitmap(file);
   const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
