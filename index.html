@@ -329,6 +329,29 @@ let obj;try{obj=JSON.parse(row.body)}catch(err){return}for(let k of Object.keys(
   draw();init();setInterval(checkTyping,2000);setInterval(()=>{if(state.user&&!state.modal)refreshCentre()},60000);loadProfiles();
   (function(){
 function setup(){
+document.querySelectorAll("article.post .comment").forEach(c=>{
+if(c.dataset.reply)return;c.dataset.reply="1";
+let bubble=c.querySelector(".bubble");
+let author=(bubble.querySelector("b")||{}).textContent||"";
+if(!author||(state.user&&author===state.user.name))return;
+let row=document.createElement("div");
+row.style.cssText="margin:-6px 0 10px 42px;font-size:12px;font-weight:700;color:#65676b";
+row.innerHTML=`<span style="cursor:pointer">Reply</span>`;
+row.firstChild.onclick=()=>{
+let a=c.closest("article.post");
+let input=a.querySelector(".cform input");if(!input)return;
+input.value="@"+author.split(" ")[0]+" ";
+input.placeholder="Reply to "+author+"…";
+input.focus();
+input.scrollIntoView({behavior:"smooth",block:"center"});
+};
+c.after(row);
+});
+}
+new MutationObserver(setup).observe(document.body,{childList:true,subtree:true});setup();
+})();
+  (function(){
+function setup(){
 document.querySelectorAll("article.post .bubble").forEach(b=>{
 if(b.dataset.actions)return;b.dataset.actions="1";
 let author=(b.querySelector("b,strong")||{}).textContent||"";
