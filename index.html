@@ -724,7 +724,12 @@ let _cr2=createRecord;createRecord=async function(rec){
  if(rec.category==="dm"&&blockedSet().has(rec.parent_id)){toast("You blocked "+rec.parent_id);return}
  if(rec.category==="dm"&&blockedBy(rec.parent_id)){toast("You can't message "+rec.parent_id);return}
  return _cr2(rec)};// settings actions
-document.addEventListener("click",async e=>{
+// dark mode
+let _ds=document.createElement("style");_ds.textContent=`body.dark{background:#121212!important;color:#eee!important}body.dark .card,body.dark section,body.dark article,body.dark .post,body.dark nav,body.dark .bottom-nav{background:#1e1e1e!important;color:#eee!important}body.dark input,body.dark select,body.dark textarea{background:#2a2a2a!important;color:#eee!important;border-color:#444!important}body.dark a{color:#7fd6a8}`;document.head.append(_ds);
+if(localStorage.getItem("utgDark")==="1")document.body.classList.add("dark");
+setInterval(()=>{let s=document.querySelector('[data-set="sound"]');if(s&&!document.querySelector('[data-set="dark"]')){let b=s.cloneNode();b.dataset.set="dark";b.textContent="🌙 Dark mode: "+(document.body.classList.contains("dark")?"On":"Off");s.after(b)}},500);
+document.addEventListener("click",e=>{let b=e.target.closest('[data-set="dark"]');if(!b)return;let on=document.body.classList.toggle("dark");localStorage.setItem("utgDark",on?"1":"0");b.textContent="🌙 Dark mode: "+(on?"On":"Off")});
+  document.addEventListener("click",async e=>{
  let b=e.target.closest("[data-set]");if(!b)return;e.stopImmediatePropagation();
  let act=b.dataset.set;
  if(act==="sound"){let on=localStorage.getItem("utg_sound")!=="0";
