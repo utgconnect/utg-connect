@@ -328,6 +328,23 @@ let obj;try{obj=JSON.parse(row.body)}catch(err){return}for(let k of Object.keys(
   let _secList=secList;secList=function(cat,name){let list=_secList(cat,name);if(cat!=="edu"&&cat!=="exp")return list;let key=e=>{let y=String(e.years||"");let end=/present/i.test(y)?999999:(()=>{let m=[...y.matchAll(/(\d{4})-(\d{2})/g)];return m.length?+m[m.length-1][1]*100+ +m[m.length-1][2]:0})();let m=y.match(/(\d{4})-(\d{2})/);let start=m?+m[1]*100+ +m[2]:0;return end*1000000+start};return list.sort((a,b)=>key(b)-key(a))};
   draw();init();setInterval(checkTyping,2000);setInterval(()=>{if(state.user&&!state.modal)refreshCentre()},60000);loadProfiles();
   (function(){
+function lockName(){
+let u=JSON.parse(localStorage.getItem("utg_user")||"{}");
+let input=document.querySelector("#visitor-name");
+if(!input||!u.fullName)return;
+if(input.value!==u.fullName)input.value=u.fullName;
+input.readOnly=true;
+input.style.background="#f0f2f5";
+}
+document.addEventListener("submit",e=>{
+if(e.target.id!=="entry-form")return;
+let u=JSON.parse(localStorage.getItem("utg_user")||"{}");
+let input=document.querySelector("#visitor-name");
+if(input&&u.fullName)input.value=u.fullName;
+},true);
+new MutationObserver(lockName).observe(document.body,{childList:true,subtree:true});lockName();
+})();
+  (function(){
 let css=document.createElement("style");
 css.textContent=`.thread>div.reply-toggle{display:block!important}`;
 document.head.appendChild(css);
