@@ -143,7 +143,7 @@ if(saved&&saved.fullName&&nameInput){nameInput.value=saved.fullName;nameInput.re
      }else{
        const pr=await fetch(URL+"/rest/v1/profiles?id=eq."+userId+"&select=full_name,role",{headers:{apikey:KEY,Authorization:"Bearer "+token}});
        const rows=await pr.json();
-       if(rows[0]){fullName=rows[0].full_name;if(roleSelect)roleSelect.value=rows[0].role||"Student"}
+       if(rows[0]){fullName=rows[0].full_name;if(roleSelect)roleSelect.value=rows[0].role||"Student"}else{let p=JSON.parse(localStorage.getItem("utg_pending_profile")||"{}");fullName=p.fullName||"";let role=p.role||"Student";if(roleSelect)roleSelect.value=role;await fetch(URL+"/rest/v1/profiles",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+token,"Content-Type":"application/json",Prefer:"resolution=ignore-duplicates"},body:JSON.stringify({id:userId,full_name:fullName||email.split("@")[0],role})});localStorage.removeItem("utg_pending_profile")}
        if(!fullName)fullName=email.split("@")[0];
      }
      localStorage.setItem("utg_token",token);if(data.refresh_token)localStorage.setItem("utg_refresh",data.refresh_token);
