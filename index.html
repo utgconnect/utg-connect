@@ -864,5 +864,22 @@ document.addEventListener("submit",async e=>{
   e.target.requestSubmit();
 },true);
 </script>
+ <script>
+(function(){
+  let tries = 0;
+  const timer = setInterval(() => {
+    tries++;
+    const saved = JSON.parse(localStorage.getItem("utg_user") || "null");
+    const form = document.querySelector("#entry-form");
+    if (!saved || !saved.fullName || tries > 20) { clearInterval(timer); return; }
+    if (!form) { clearInterval(timer); return; }
+    const name = form.querySelector("#visitor-name");
+    if (name) name.value = saved.fullName;
+    form.querySelectorAll("input").forEach(i => i.required = false);
+    form.dataset.done = "1";
+    form.requestSubmit();
+  }, 500);
+})();
+</script>
  </body>
 </html>
