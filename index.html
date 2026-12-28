@@ -206,6 +206,7 @@ document.addEventListener("DOMContentLoaded",enhance);
     .actions{flex-wrap:wrap}.act{flex:1 1 28%}
     .rsp{margin:4px 0 2px}.rsp-head{display:flex;justify-content:space-between;align-items:center;padding:0 2px 8px}.rsp-head b{font-size:17px}.rsp-head button{border:0;background:none;color:var(--green);font-weight:800;font-size:13px}.rsp-row{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}.rsp-row::-webkit-scrollbar{display:none}.rsp-card{flex:0 0 78%;max-width:340px;scroll-snap-align:start;text-align:left;background:#fff;border:1px solid var(--line);border-top:4px solid #C9A227;border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.05)}.rsp-tag{display:inline-block;background:#FFF3D6;color:#8A6D00;font-size:10px;font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:999px}.rsp-title{display:block;font-size:16px;font-weight:800;line-height:1.35;margin:10px 0 8px}.rsp-meta{display:block;font-size:12px;color:var(--muted)}
     @media(max-width:760px){body .wrap{padding-left:0!important;padding-right:0!important}body .feed{gap:8px!important}body .card{border-radius:0!important;border-left:0!important;border-right:0!important}body .composer,body .tabs,body .rsp,body .page-title{margin-left:8px!important;margin-right:8px!important}body .composer{border-radius:12px!important;border:1px solid var(--line)!important}body .post-media{margin-left:-12px!important;margin-right:-12px!important}body .post-media img,body .post-media video{border-radius:0!important;max-height:560px!important}}
+    @media(max-width:760px){body .post-body{font-size:14.5px!important;line-height:1.45!important}body .post-media{grid-template-columns:1fr!important;gap:2px!important}body .post-media img{height:auto!important;max-height:70vh!important;object-fit:contain!important;background:#fff}}
     </style>
  </head>
  <body>
@@ -433,11 +434,11 @@ obs.disconnect();
 document.querySelectorAll("article.post .post-body").forEach(b=>{
 if(b.dataset.seemore)return;
 let text=b.innerText.trim();
-if(text.length<=220)return;
+if(text.length<=110)return;
 b.dataset.seemore="1";
 let full=b.innerHTML;
 function cut(){
-b.textContent=text.slice(0,200).trim()+"... ";
+b.textContent=text.slice(0,100).trim()+"... ";
 let s=document.createElement("span");
 s.textContent="see more";s.style.cssText="font-weight:700;cursor:pointer;color:#65676b";
 s.onclick=expand;b.appendChild(s);
