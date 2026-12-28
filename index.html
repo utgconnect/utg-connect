@@ -740,7 +740,7 @@ document.addEventListener("click",e=>{let b=e.target.closest('[data-set="dark"]'
  if(act==="account"){
   let H={apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl",Authorization:"Bearer "+localStorage.getItem("utg_token"),"Content-Type":"application/json"};
   let B="https://khbwlhsygcthuwktdgrv.supabase.co/rest/v1/";
-  let choice=prompt("Type 1 to change your name\nType 2 to delete your account");
+  let choice=prompt("Type 1 to change your name");
   if(choice==="1"){
     let old=state.user.name;
     let nn=prompt("Enter your new name",old);
@@ -756,15 +756,7 @@ document.addEventListener("click",e=>{let b=e.target.closest('[data-set="dark"]'
     localStorage.setItem("utg_user",JSON.stringify(u));
     draw();alert("Name changed to "+nn);return;
   }
-  if(choice==="2"){
-    if(prompt("This deletes your profile and your posts. Type DELETE to confirm")!=="DELETE")return;
-    await fetch(B+"records?author=eq."+encodeURIComponent(state.user.name),{method:"DELETE",headers:H});
-    await fetch(B+"profiles?id=eq."+state.user.id,{method:"DELETE",headers:H});
-    let r=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/functions/v1/hyper-handler",{method:"POST",headers:H});
-    if(!r.ok){alert("Delete failed "+r.status);return}
-    localStorage.removeItem("utg_token");localStorage.removeItem("utg_user");localStorage.removeItem("utg_refresh");
-    alert("Account deleted.");location.reload();return;
-  }
+  
   return}if(act==="sound"){let on=localStorage.getItem("utg_sound")!=="0";
   localStorage.setItem("utg_sound",on?"0":"1");draw();return}
  if(act==="block"){let name=b.dataset.name;let blocked=blockedSet().has(name);
