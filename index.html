@@ -842,5 +842,27 @@ document.addEventListener("submit",e=>{
   }
 },true);
 </script>
+ <script>
+let _nameChecked=false;
+document.addEventListener("submit",async e=>{
+  if(e.target.id!=="entry-form"||_nameChecked)return;
+  const toggle=document.querySelector("#auth-toggle");
+  const nameInput=document.querySelector("#visitor-name");
+  if(!toggle||!nameInput||!toggle.textContent.startsWith("Already"))return;
+  e.preventDefault();e.stopPropagation();
+  const wanted=nameInput.value.trim();
+  const msg=document.querySelector("#auth-msg");
+  try{
+    const r=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/rest/v1/profiles?select=full_name&full_name=ilike."+encodeURIComponent(wanted),{headers:{apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl"}});
+    const rows=await r.json();
+    if(rows.some(p=>p.full_name.trim().toLowerCase()===wanted.toLowerCase())){
+      if(msg){msg.style.color="#b00020";msg.textContent="That name is already taken. Add a middle name or initial.";}
+      return;
+    }
+  }catch(err){}
+  _nameChecked=true;
+  e.target.requestSubmit();
+},true);
+</script>
  </body>
 </html>
