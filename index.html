@@ -129,13 +129,13 @@ if(saved&&saved.fullName&&nameInput){nameInput.value=saved.fullName;nameInput.re
    const msg=box.querySelector("#auth-msg");
    msg.textContent="Please wait...";
    try{
-     const endpoint=mode==="signup"?"/auth/v1/signup":"/auth/v1/token?grant_type=password";
+     const endpoint=mode==="signup"?"/auth/v1/signup?redirect_to="+encodeURIComponent(location.origin+location.pathname):"/auth/v1/token?grant_type=password";
      const r=await fetch(URL+endpoint,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({email,password})});
      const data=await r.json();
      if(!r.ok)throw new Error(data.msg||data.message||data.error_description||"Authentication failed");
      const token=data.access_token;if(data.refresh_token)localStorage.setItem("utg_refresh",data.refresh_token);
      const userId=data.user&&data.user.id;
-     if(!token||!userId)throw new Error("Account created. Now sign in.");
+     if(!token||!userId){localStorage.setItem("utg_pending_profile",JSON.stringify({fullName:nameInput?nameInput.value.trim():"",role:roleSelect?roleSelect.value:"Student"}));msg.style.color="#087f3f";throw new Error("Account created. Check your email (and spam) and click the confirmation link, then sign in.");}
      let fullName=nameInput?nameInput.value.trim():"";
      if(mode==="signup"){
        const pr=await fetch(URL+"/rest/v1/profiles",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+token,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({id:userId,full_name:fullName,role:(roleSelect?roleSelect.value:"Student")})});
