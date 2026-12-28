@@ -754,7 +754,8 @@ document.addEventListener("click",e=>{let b=e.target.closest('[data-set="dark"]'
   if(choice==="2"){
     if(prompt("This deletes your profile and your posts. Type DELETE to confirm")!=="DELETE")return;
     await fetch(B+"records?author=eq."+encodeURIComponent(state.user.name),{method:"DELETE",headers:H});
-    let r=await fetch(B+"profiles?id=eq."+state.user.id,{method:"DELETE",headers:H});
+    await fetch(B+"profiles?id=eq."+state.user.id,{method:"DELETE",headers:H});
+    let r=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/functions/v1/hyper-handler",{method:"POST",headers:H});
     if(!r.ok){alert("Delete failed "+r.status);return}
     localStorage.removeItem("utg_token");localStorage.removeItem("utg_user");localStorage.removeItem("utg_refresh");
     alert("Account deleted.");location.reload();return;
