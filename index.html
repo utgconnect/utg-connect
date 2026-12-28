@@ -695,7 +695,7 @@ let _prof=profile;profile=function(){let h=_prof();let blocked=[...blockedSet()]
  let s=`<section class="card canva-card" style="padding:16px;margin-top:10px">
  <h2 style="margin:4px 0 12px">⚙️ Settings</h2>
  <div style="display:grid;gap:10px">
- <button class="btn btn-line" data-action="edit-profile">✏️ Edit profile</button>
+ <button class="btn btn-line" data-set="account">✏️ Edit profile</button>
  <button class="btn btn-line" data-set="password">🔑 Change password</button>
  <button class="btn btn-line" data-set="sound">${soundOn?"🔊 Sounds: On":"🔇 Sounds: Off"}</button>
  <label class="small">Default post audience
@@ -732,7 +732,34 @@ document.addEventListener("click",e=>{let b=e.target.closest('[data-set="dark"]'
   document.addEventListener("click",async e=>{
  let b=e.target.closest("[data-set]");if(!b)return;e.stopImmediatePropagation();
  let act=b.dataset.set;if(act==="dark"){let on=document.body.classList.toggle("dark");localStorage.setItem("utgDark",on?"1":"0");b.textContent="🌙 Dark mode: "+(on?"On":"Off");return}
- if(act==="sound"){let on=localStorage.getItem("utg_sound")!=="0";
+ if(act==="account"){
+  let H={apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl",Authorization:"Bearer "+localStorage.getItem("utg_token"),"Content-Type":"application/json"};
+  let B="https://khbwlhsygcthuwktdgrv.supabase.co/rest/v1/";
+  let choice=prompt("Type 1 to change your name\nType 2 to delete your account");
+  if(choice==="1"){
+    let old=state.user.name;
+    let nn=prompt("Enter your new name",old);
+    if(!nn||nn.trim().length<2||nn.trim()===old)return;
+    nn=nn.trim();
+    let r=await fetch(B+"profiles?id=eq."+state.user.id,{method:"PATCH",headers:H,body:JSON.stringify({full_name:nn})});
+    if(!r.ok){alert("Name change failed.");return}
+    await fetch(B+"records?author=eq."+encodeURIComponent(old),{method:"PATCH",headers:H,body:JSON.stringify({author:nn})});
+    state.records.forEach(x=>{if(x.author===old)x.author=nn});
+    let me=state.profiles.find(p=>p.id===state.user.id);if(me)me.full_name=nn;
+    state.user.name=nn;
+    let u=JSON.parse(localStorage.getItem("utg_user")||"{}");u.fullName=nn;
+    localStorage.setItem("utg_user",JSON.stringify(u));
+    draw();alert("Name changed to "+nn);return;
+  }
+  if(choice==="2"){
+    if(prompt("This deletes your profile and your posts. Type DELETE to confirm")!=="DELETE")return;
+    await fetch(B+"records?author=eq."+encodeURIComponent(state.user.name),{method:"DELETE",headers:H});
+    let r=await fetch(B+"profiles?id=eq."+state.user.id,{method:"DELETE",headers:H});
+    if(!r.ok){alert("Delete failed.");return}
+    localStorage.removeItem("utg_token");localStorage.removeItem("utg_user");localStorage.removeItem("utg_refresh");
+    alert("Account deleted.");location.reload();return;
+  }
+  return}if(act==="sound"){let on=localStorage.getItem("utg_sound")!=="0";
   localStorage.setItem("utg_sound",on?"0":"1");draw();return}
  if(act==="block"){let name=b.dataset.name;let blocked=blockedSet().has(name);
   if(!blocked&&!confirm("Block "+name+"? Their posts will disappear from your feed."))return;
