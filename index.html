@@ -875,6 +875,8 @@ document.addEventListener("submit",async e=>{
     if (!form) { clearInterval(timer); return; }
     const name = form.querySelector("#visitor-name");
     if (name) name.value = saved.fullName;
+    const toggle = document.querySelector("#auth-toggle");
+if (toggle) toggle.textContent = "New here? Create account";
     form.querySelectorAll("input").forEach(i => i.required = false);
     form.dataset.done = "1";
     form.requestSubmit();
