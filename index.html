@@ -745,7 +745,7 @@ document.addEventListener("click",e=>{let b=e.target.closest('[data-set="dark"]'
     let old=state.user.name;
     let nn=prompt("Enter your new name",old);
     if(!nn||nn.trim().length<2||nn.trim()===old)return;
-    nn=nn.trim();let em=prompt("Enter your email to confirm it's you");if(!em)return;let pw=prompt("Enter your password");if(!pw)return;let chk=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl","Content-Type":"application/json"},body:JSON.stringify({email:em.trim(),password:pw})});if(!chk.ok){alert("Password check failed. Name NOT changed.");return}
+    nn=nn.trim();let em=(JSON.parse(localStorage.getItem("utg_user")||"{}").email||"");if(!em){alert("Session error. Log in again.");return}let pw=prompt("Enter your password");if(!pw)return;let chk=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl","Content-Type":"application/json"},body:JSON.stringify({email:em.trim(),password:pw})});if(!chk.ok){alert("Password check failed. Name NOT changed.");return}
     let r=await fetch(B+"profiles?id=eq."+state.user.id,{method:"PATCH",headers:H,body:JSON.stringify({full_name:nn})});
     if(!r.ok){alert("Name change failed.");return}
     await fetch(B+"records?author=eq."+encodeURIComponent(old),{method:"PATCH",headers:H,body:JSON.stringify({author:nn})});
