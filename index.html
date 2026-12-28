@@ -604,7 +604,7 @@ function addDots(){document.querySelectorAll("article.post").forEach(a=>{if(a.qu
 new MutationObserver(addDots).observe(document.body,{childList:true,subtree:true});addDots();
 function openSheet(id){
 let rec=state.records.find(r=>r.record_id===id);if(!rec)return;
-let mine=rec.author===state.user.name;
+let mine=rec.author===state.user.name||state.user.isAdmin;
 let bg=document.createElement("div");bg.className="sheet-bg";
 bg.innerHTML=`<div class="sheet"><div class="sheet-card">
 <button data-x="save"><span class="ic">🔖</span><span>${state.saved.has(id)?"Unsave post":"Save post"}<small>${state.saved.has(id)?"Remove from your saved items.":"Add this to your saved items."}</small></span></button>
