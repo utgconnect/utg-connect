@@ -796,12 +796,7 @@ let rec={record_type:"comment",record_id:"pm"+Date.now(),author:state.user.id,ro
 state.records.push(rec);draw();toast(await createRecord(rec)?"Details saved":"Save failed");
 });
 })();
-})();
-})();
-})();
-})();
-})();
-    document.addEventListener("click",e=>{
+  document.addEventListener("click",e=>{
 let b=e.target.closest('[data-action="notif"]');
 if(!b||!b.textContent.includes("liked your post"))return;
 setTimeout(()=>{
@@ -810,6 +805,12 @@ let p=document.getElementById("post-"+b.dataset.id);
 if(p)p.scrollIntoView({behavior:"smooth",block:"center"});
 },50);
 },true);
+})();
+})();
+})();
+})();
+})();
+    
 </script>
 <script>
 if ('serviceWorker' in navigator) {
