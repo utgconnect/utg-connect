@@ -881,5 +881,43 @@ if (toggle) toggle.textContent = "New here? Create account";
   window.addEventListener("pagehide",()=>localStorage.setItem("utg_last_seen",Date.now()));
 })();
 </script>
+ <script>
+(function(){
+  if(!("serviceWorker" in navigator)||!("PushManager" in window))return;
+  if(Notification.permission==="granted")return;
+  const b=document.createElement("button");
+  b.textContent="🔔 Enable notifications";
+  b.style.cssText="position:fixed;bottom:84px;right:16px;z-index:9998;background:#063d22;color:#fff;border:2px solid #c9a227;padding:12px 18px;border-radius:999px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3)";
+  document.body.appendChild(b);
+  b.onclick=async()=>{
+    try{
+      const perm=await Notification.requestPermission();
+      if(perm!=="granted"){alert("Notifications not allowed");return;}
+      const reg=await navigator.serviceWorker.ready;
+      const key="BEVJnayiJtJx1HUJd1JGf924-JdXKnTCHAXzS8cnMv7aPK8LvummeuU77FlOKq_CtKIMoHhZSqWyr91G2Tf-aaw";
+      const pad="=".repeat((4-key.length%4)%4);
+      const raw=atob((key+pad).replace(/-/g,"+").replace(/_/g,"/"));
+      const appKey=Uint8Array.from(raw,c=>c.charCodeAt(0));
+      const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:appKey});
+      const user=JSON.parse(localStorage.getItem("utg_user")||"null");
+      const token=localStorage.getItem("utg_token");
+      if(!user||!token){alert("Please log in first, then tap again");return;}
+      const r=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/rest/v1/push_subscriptions?on_conflict=endpoint",{
+        method:"POST",
+        headers:{
+          "apikey":"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl",
+          "Authorization":"Bearer "+token,
+          "Content-Type":"application/json",
+          "Prefer":"resolution=merge-duplicates"
+        },
+        body:JSON.stringify({user_id:user.id,endpoint:sub.endpoint,subscription:sub.toJSON()})
+      });
+      if(!r.ok)throw new Error(await r.text());
+      b.remove();
+      alert("Notifications enabled ✅");
+    }catch(e){alert("Failed: "+e.message);}
+  };
+})();
+</script>
  </body>
 </html>
