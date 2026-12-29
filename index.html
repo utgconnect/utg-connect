@@ -1059,7 +1059,7 @@ setup();
 })();
 </script>
  <script>
-document.addEventListener("click",e=>{let b=e.target.closest('[data-action="spotlight-post"]');if(!b)return;e.stopImmediatePropagation();state.feed="Research";state.tab="home";draw();setTimeout(()=>{let el=document.getElementById("post-"+b.dataset.id);if(el){el.style.scrollMarginTop="110px";el.scrollIntoView({behavior:"smooth",block:"start"});el.style.outline="3px solid #C9A227";setTimeout(()=>el.style.outline="",2500)}},100)},true);(title,fields){
+document.addEventListener("click",e=>{let b=e.target.closest('[data-action="spotlight-post"]');if(!b)return;e.stopImmediatePropagation();state.feed="Research";state.tab="home";draw();setTimeout(()=>{let el=document.getElementById("post-"+b.dataset.id);if(el){el.style.scrollMarginTop="110px";el.scrollIntoView({behavior:"smooth",block:"start"});el.style.outline="3px solid #C9A227";setTimeout(()=>el.style.outline="",2500)}},100)},true);window.utgForm=function(title,fields){
 return new Promise(resolve=>{
 let ov=document.createElement('div');
 ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:flex-end;justify-content:center';
