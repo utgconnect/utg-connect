@@ -19,3 +19,21 @@ self.addEventListener("fetch",e=>{
     e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));
   }
 });
+self.addEventListener("push",e=>{
+  let d={};
+  try{d=e.data.json();}catch(_){d={title:"UTG Connect",body:e.data?e.data.text():"You have a new message"};}
+  e.waitUntil(self.registration.showNotification(d.title||"UTG Connect",{
+    body:d.body||"You have a new message",
+    icon:"./icon-192.png",
+    badge:"./icon-192.png",
+    tag:d.tag||"utg-message",
+    renotify:true,
+    data:{url:d.url||"./"}  }));
+});
+self.addEventListener("notificationclick",e=>{
+  e.notification.close();
+  e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(list=>{
+    for(const c of list){if("focus" in c)return c.focus();}
+    return clients.openWindow(e.notification.data.url||"./");
+  }));
+});
