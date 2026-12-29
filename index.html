@@ -786,7 +786,7 @@ document.addEventListener("click",e=>{let b=e.target.closest('[data-set="dark"]'
    parent_id:name,created_at:new Date().toISOString()};
   state.records.push(rec);draw();await createRecord(rec);
   toast(blocked?"Unblocked "+name:"Blocked "+name);draw();return}
- if(act==="password"){let v=await utgForm('Change password',[{k:'np',label:'New password (at least 6 characters)',type:'password'},{k:'np2',label:'Confirm new password',type:'password'}]);if(!v)return;let np=v.np;if(np!==v.np2){alert("Passwords do not match.");return}
+ if(act==="password"){let v=await utgForm('Change password',[{k:'cp',label:'Current password',type:'password'},{k:'np',label:'New password (at least 6 characters)',type:'password'},{k:'np2',label:'Confirm new password',type:'password'}]);if(!v)return;let np=v.np;if(np!==v.np2){alert("Passwords do not match.");return}if(np===v.cp){alert("New password must be different from current password.");return}let em=(JSON.parse(localStorage.getItem("utg_user")||"{}").email||"");if(!em){alert("Session error. Log in again.");return}let chk=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl","Content-Type":"application/json"},body:JSON.stringify({email:em.trim(),password:v.cp})});if(!chk.ok){alert("Current password is wrong. Password NOT changed.");return}
   if(!np)return;if(np.length<6){alert("Password too short.");return}
   let r=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/auth/v1/user",
    {method:"PUT",headers:{apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl",
