@@ -37,3 +37,29 @@ self.addEventListener("notificationclick",e=>{
     return clients.openWindow(e.notification.data.url||"./");
   }));
 });
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data.json(); } catch (_) {}
+  const title = d.title || 'UTG Connect';
+  const options = {
+    body: d.body || 'You have a new notification',
+    data: { url: d.url || './' }
+  };
+  e.waitUntil((async () => {
+    try { await self.navigator.setAppBadge(1); } catch (_) {}
+    await self.registration.showNotification(title, options);
+  })());
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil((async () => {
+    try { await self.navigator.clearAppBadge(); } catch (_) {}
+    const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of list) {
+      if ('focus' in c) return c.focus();
+    }
+    if (self.clients.openWindow) return self.clients.openWindow(url);
+  })());
+});
