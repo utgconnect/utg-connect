@@ -367,9 +367,25 @@ return (mine?`<button class="btn btn-green btn-sm" data-action="edit-headline">â
 +(m.interests?card("Research interests",`<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px">${m.interests.split(",").map(s=>`<span style="border:1px solid var(--line);padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600">${escapeHtml(s.trim())}</span>`).join("")}</div>`):"")};
 document.addEventListener("click",async e=>{let b=e.target.closest("[data-action]");if(!b)return;let a=b.dataset.action;if(!["add-edu2","add-exp2","add-skill","edit-list"].includes(a))return;e.stopImmediatePropagation();
 let save=async(cat,obj)=>{let rec={record_type:"comment",record_id:cat+Date.now(),author:state.user.id,role:state.user.role,category:cat,body:JSON.stringify(obj),parent_id:"",created_at:new Date().toISOString()};state.records.push(rec);draw();toast(await createRecord(rec)?"Saved to database":"Save failed")};
-if(a==="add-exp2"){let title=prompt("Job title","Research Assistant");if(!title)return;let org=prompt("Organisation","University of The Gambia");let start=prompt("Start, YYYY-MM","2026-02");let end=prompt("End, YYYY-MM or Present","Present");let location=prompt("Location","The Gambia");let worktype=prompt("On-site, Hybrid or Remote","On-site");save("exp",{title,org,years:start+" - "+end,location,worktype})}
-if(a==="add-edu2"){let school=prompt("School / University","University of The Gambia");if(!school)return;let degree=prompt("Degree, e.g. Bachelor of Arts - BA","");let field=prompt("Field of study","");let start=prompt("Start, YYYY-MM","2015-09");let end=prompt("End, YYYY-MM or Present","2019-12");save("edu",{school,degree,field,years:start+" - "+end})}
-if(a==="add-skill"){let name=prompt("Skill","");if(!name)return;let source=prompt("Where did you learn it? e.g. University of Cambridge","");save("skill",{name,source})}
+if(a==="add-exp2"){let v=await utgForm('Add experience',[
+{k:'title',label:'Job title',placeholder:'e.g. Research Assistant'},
+{k:'org',label:'Organisation',value:'University of The Gambia'},
+{k:'start',label:'Start date',type:'month'},
+{k:'end',label:'End date (or Present)',value:'Present'},
+{k:'location',label:'Location',value:'The Gambia'},
+{k:'worktype',label:'Work type',value:'On-site',options:['On-site','Hybrid','Remote']}
+]);if(!v||!v.title)return;save("exp",{title:v.title,org:v.org,years:v.start+" - "+v.end,location:v.location,worktype:v.worktype})}
+if(a==="add-edu2"){let v=await utgForm('Add education',[
+{k:'school',label:'School / University',value:'University of The Gambia'},
+{k:'degree',label:'Degree',placeholder:'e.g. Bachelor of Arts - BA'},
+{k:'field',label:'Field of study',placeholder:'e.g. Geography'},
+{k:'start',label:'Start date',type:'month'},
+{k:'end',label:'End date (or Present)',placeholder:'YYYY-MM or Present'}
+]);if(!v||!v.school)return;save("edu",{school:v.school,degree:v.degree,field:v.field,years:v.start+" - "+v.end})}
+if(a==="add-skill"){let v=await utgForm('Add skill',[
+{k:'name',label:'Skill',placeholder:'e.g. GIS mapping'},
+{k:'source',label:'Where did you learn it?',placeholder:'e.g. University of The Gambia'}
+]);if(!v||!v.name)return;save("skill",{name:v.name,source:v.source})}
 if(a==="edit-list"){let cat={"add-exp2":"exp","add-edu2":"edu","add-skill":"skill"}[b.dataset.id];let list=secList(cat,state.user.id);if(!list.length){toast("Nothing to edit yet, tap + first");return}let pick=prompt("Type the number to edit or delete:\n"+list.map((x,i)=>(i+1)+". "+(x.title||x.school||x.name)).join("\n"),"1");let entry=list[+pick-1];if(!entry)return;let act=prompt("Type EDIT or DELETE","EDIT");if(!act)return;let row=state.records.find(r=>r.record_id===entry.id);if(act.toUpperCase()==="DELETE"){let r=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/rest/v1/records?record_id=eq."+encodeURIComponent(entry.id),{method:"DELETE",headers:{apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl",Authorization:"Bearer "+localStorage.getItem("utg_token")}});if(r.ok){state.records=state.records.filter(x=>x.record_id!==entry.id);draw();toast("Deleted")}else toast("Delete failed "+r.status);return}let obj={...entry};delete obj.id;for(let k of Object.keys(obj)){let v=prompt(k,obj[k]);if(v===null)return;obj[k]=v}let r=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/rest/v1/records?record_id=eq."+encodeURIComponent(entry.id),{method:"PATCH",headers:{apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl",Authorization:"Bearer "+localStorage.getItem("utg_token"),"Content-Type":"application/json"},body:JSON.stringify({body:JSON.stringify(obj)})});if(r.ok&&row){row.body=JSON.stringify(obj);draw();toast("Saved to database")}else toast("Save failed "+r.status)}},true);
   profSections=function(name,mine){let m=profMeta(name);let edu=secList("edu",name),exp=secList("exp",name);let pubs=posts().filter(p=>p.author===name&&p.type==="research"&&!p.text.startsWith("Reposted from"));let p=state.profiles.find(x=>x.id===name||x.full_name===name)||{};let skillRows=secList("skill",name);if(!skillRows.length)skillRows=(p.skills||"").split(",").map(s=>s.trim()).filter(Boolean).map(s=>({name:s,source:""}));
 let icons=btn=>mine?`<span style="display:flex;gap:18px"><button data-action="${btn}" style="border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:inherit" title="Add">+</button></span>`:"";
@@ -789,9 +805,12 @@ profSections=function(name,mine){return details(name,mine)+_ps(name,mine)+friend
 document.addEventListener("click",async e=>{
 let b=e.target.closest('[data-action="edit-details"]');if(!b)return;
 let m=profMeta(state.user.id);
-let lives=prompt("Current town / city, e.g. Sukuta, The Gambia",m.lives||"");if(lives===null)return;
-let hometown=prompt("Hometown, e.g. Brikama, The Gambia",m.hometown||"");if(hometown===null)return;
-let gender=prompt("Gender (leave blank to hide)",m.gender||"");if(gender===null)return;
+let v=await utgForm('Personal details',[
+{k:'lives',label:'Current town / city',value:m.lives||'',placeholder:'e.g. Sukuta, The Gambia'},
+{k:'hometown',label:'Hometown',value:m.hometown||'',placeholder:'e.g. Brikama, The Gambia'},
+{k:'gender',label:'Gender',value:m.gender||'',options:['','Female','Male','Other']}
+]);if(!v)return;
+let lives=v.lives,hometown=v.hometown,gender=v.gender;
 let rec={record_type:"comment",record_id:"pm"+Date.now(),author:state.user.id,role:state.user.role,category:"profile-meta",body:JSON.stringify({...m,lives:lives.trim(),hometown:hometown.trim(),gender:gender.trim()}),parent_id:"",created_at:new Date().toISOString()};
 state.records.push(rec);draw();toast(await createRecord(rec)?"Details saved":"Save failed");
 });
@@ -1009,6 +1028,41 @@ t.scrollTop=t.scrollHeight;
 new MutationObserver(setup).observe(document.body,{childList:true,subtree:true});
 setup();
 })();
+</script>
+ <script>
+window.utgForm=function(title,fields){
+return new Promise(resolve=>{
+let ov=document.createElement('div');
+ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:flex-end;justify-content:center';
+let box=document.createElement('div');
+box.style.cssText='background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px;font-family:inherit';
+let h=document.createElement('h3');h.textContent=title;h.style.cssText='margin:0 0 14px;font-size:19px';
+box.appendChild(h);
+let inputs={};
+fields.forEach(f=>{
+let lab=document.createElement('label');lab.textContent=f.label;
+lab.style.cssText='display:block;font-size:13px;font-weight:600;color:#555;margin:12px 0 5px';
+let inp;
+if(f.options){inp=document.createElement('select');f.options.forEach(o=>{let op=document.createElement('option');op.value=o;op.textContent=o||'Prefer not to say';inp.appendChild(op)});}
+else{inp=document.createElement('input');inp.type=f.type||'text';if(f.placeholder)inp.placeholder=f.placeholder;}
+inp.value=f.value||'';
+inp.style.cssText='width:100%;box-sizing:border-box;padding:11px;border:1px solid #ccd0d5;border-radius:9px;font-size:16px;background:#fff';
+inputs[f.k]=inp;box.appendChild(lab);box.appendChild(inp);
+});
+let row=document.createElement('div');row.style.cssText='display:flex;gap:10px;margin-top:20px';
+let cancel=document.createElement('button');cancel.textContent='Cancel';
+cancel.style.cssText='flex:1;padding:12px;border:0;border-radius:9px;background:#e4e6eb;font-weight:700;font-size:15px';
+let save=document.createElement('button');save.textContent='Save';
+save.style.cssText='flex:1;padding:12px;border:0;border-radius:9px;background:#0866ff;color:#fff;font-weight:700;font-size:15px';
+row.appendChild(cancel);row.appendChild(save);box.appendChild(row);
+ov.appendChild(box);document.body.appendChild(ov);
+let first=box.querySelector('input,select');if(first)first.focus();
+function done(v){ov.remove();resolve(v)}
+cancel.onclick=()=>done(null);
+ov.onclick=e=>{if(e.target===ov)done(null)};
+save.onclick=()=>{let out={};fields.forEach(f=>out[f.k]=inputs[f.k].value.trim());done(out)};
+});
+};
 </script>
  </body>
 </html>
