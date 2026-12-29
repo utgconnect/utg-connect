@@ -1046,7 +1046,7 @@ let lab=document.createElement('label');lab.textContent=f.label;
 lab.style.cssText='display:block;font-size:13px;font-weight:600;color:#555;margin:12px 0 5px';
 let inp;
 if(f.options){inp=document.createElement('select');f.options.forEach(o=>{let op=document.createElement('option');op.value=o;op.textContent=o||'Prefer not to say';inp.appendChild(op)});}
-else{inp=document.createElement('input');inp.type=f.type||'text';if(f.placeholder)inp.placeholder=f.placeholder;}
+else{inp=document.createElement('input');inp.type=f.type||'text';if(f.placeholder)inp.placeholder=f.placeholder;inp.autocomplete=f.type==='password'?'new-password':'off';inp.name='x'+Date.now()+Math.random();if(f.type==='password'){inp.readOnly=true;inp.onfocus=()=>{inp.readOnly=false}}}
 inp.value=f.value||'';
 inp.style.cssText='width:100%;box-sizing:border-box;padding:11px;border:1px solid #ccd0d5;border-radius:9px;font-size:16px;background:#fff';
 inputs[f.k]=inp;box.appendChild(lab);box.appendChild(inp);
