@@ -71,10 +71,12 @@ window.dataSdk={
  async init(handler){
   const load=async()=>{
    try{
-    const r=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/rest/v1/records?select=*&order=created_at.desc&limit=1000",{headers:{apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl",Authorization:"Bearer "+(localStorage.getItem("utg_token")||"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl")}});
-    if(!r.ok)throw new Error(await r.text());
-    const rows=await r.json();
-    handler.onDataChanged(rows.reverse().map(x=>({...x,__backendId:x.id})));
+        const H={apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl",Authorization:"Bearer "+(localStorage.getItem("utg_token")||"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl")};
+    const page=async(o)=>{const r=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/rest/v1/records?select=*&order=created_at.desc&limit=1000&offset="+o,{headers:H});if(!r.ok)throw new Error(await r.text());return r.json()};
+    const rows=await page(0);
+    if(rows.length===1000&&!window._older){window._older=[];for(let o=1000;;o+=1000){const p=await page(o);window._older.push(...p);if(p.length<1000)break}}
+    const all=[...rows,...(window._older||[])].reverse();
+    handler.onDataChanged(all.map(x=>({...x,__backendId:x.id})));
    }catch(e){console.error(e);if(handler.onDataChangeError)handler.onDataChangeError(e)}
   };
   await load(); setInterval(load,5000);
