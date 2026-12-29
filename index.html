@@ -761,7 +761,7 @@ document.addEventListener("click",e=>{let b=e.target.closest('[data-set="dark"]'
      let old=state.user.name;
    let v=await utgForm('Account management',[
    {k:'nn',label:'Your name',value:old},
-   {k:'pw',label:'Enter your password to confirm',type:'password'}
+   {k:'pw',label:'Enter your current password to confirm the name change',type:'password',placeholder:'Current password'}
    ]);if(!v)return;
    let nn=v.nn.trim();if(nn.length<2||nn===old)return;
    let em=(JSON.parse(localStorage.getItem("utg_user")||"{}").email||"");if(!em){alert("Session error. Log in again.");return}
