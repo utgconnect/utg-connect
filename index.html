@@ -949,5 +949,34 @@ if (toggle) toggle.textContent = "New here? Create account";
   },true);
 })();
 </script>
+ <script>
+(function(){
+let css=document.createElement("style");
+css.textContent=`
+@media(max-width:700px){
+article.post .thread{position:fixed;left:0;right:0;top:10%;bottom:0;z-index:1000;background:#fff;overflow-y:auto;border-radius:18px 18px 0 0;box-shadow:0 -4px 30px rgba(0,0,0,.35);padding:6px 14px 14px}
+article.post .thread .cform{position:sticky;bottom:0;background:#fff;padding:10px 0;z-index:2}
+.sheet-head{position:sticky;top:0;background:#fff;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:12px 2px;font-weight:800;border-bottom:1px solid #e4e6eb;margin-bottom:10px}
+.sheet-head button{border:0;background:#e4e6eb;width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer}
+}`;
+document.head.appendChild(css);
+function setup(){
+document.querySelectorAll("article.post .thread").forEach(t=>{
+if(t.dataset.sheet)return;t.dataset.sheet="1";
+let head=document.createElement("div");
+head.className="sheet-head";
+head.innerHTML=`<span>Comments</span><button type="button" aria-label="Close comments">✕</button>`;
+head.querySelector("button").onclick=()=>{
+let b=t.closest("article.post").querySelector('[data-action="comment"]');
+if(b)b.click();
+};
+t.prepend(head);
+t.scrollTop=t.scrollHeight;
+});
+}
+new MutationObserver(setup).observe(document.body,{childList:true,subtree:true});
+setup();
+})();
+</script>
  </body>
 </html>
