@@ -857,12 +857,13 @@ if (toggle) toggle.textContent = "New here? Create account";
       <h1 style="font-size:38px;margin:16px 0 8px">Welcome</h1>
       <p style="font-size:20px;font-weight:700;margin:0 0 10px;color:#c9a227">Connect with UTG</p>
       <p style="max-width:420px;line-height:1.6;opacity:.92;margin:0 0 28px">Share research and ideas, explore opportunities, and get to know students, lecturers and alumni across The Gambia.</p>
-      <button id="welcome-go" style="background:#c9a227;color:#063d22;border:0;padding:14px 36px;border-radius:999px;font-size:17px;font-weight:800;cursor:pointer">Get Started →</button>`;
+`;
     document.body.appendChild(s);
-    document.getElementById("welcome-go").onclick=()=>{
-      localStorage.setItem("utg_last_seen",Date.now());
-      s.remove();
-    };
+        s.style.transition="opacity .6s";
+    setTimeout(()=>{
+      s.style.opacity="0";
+      setTimeout(()=>s.remove(),650);
+    },5000);
   }
   const AWAY=3*60*1000;
   const last=+localStorage.getItem("utg_last_seen")||0;
