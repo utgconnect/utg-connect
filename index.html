@@ -1094,7 +1094,21 @@ save.onclick=()=>{let out={};fields.forEach(f=>out[f.k]=inputs[f.k].value.trim()
 };
 </script>
  <script>
-function ownerBadge(){let me={};try{me=JSON.parse(localStorage.getItem('utg_user')||'{}')}catch(e){}if(me.email!=='sanusicmr@gmail.com')return;document.querySelectorAll('button,h1,.name,.n').forEach(e=>{let mine=e.dataset.id===me.id||e.classList.contains('name');if(e.dataset.owner||!mine||!e.textContent.includes('Sanusi Camara'))return;e.dataset.owner=1;let s=document.createElement('span');s.innerHTML=' 👑 <span style="background:linear-gradient(135deg,#f6d365,#c9a227);color:#3a2a00;border-radius:999px;padding:2px 7px;font-size:10px;font-weight:900;vertical-align:2px">ADMIN</span>';e.appendChild(s)})}
+function ownerBadge(){
+ let OID='0e73bf55-9703-4a28-8173-1a3b95d5b1ec';
+ document.querySelectorAll('button[data-id="'+OID+'"],h1,.name,.n').forEach(e=>{
+  let mine=e.dataset.id===OID;
+  if(!mine&&(e.tagName==='H1'||e.classList.contains('name')||e.classList.contains('n'))){
+   let box=e.closest('div,section,aside,button')||e.parentElement;
+   mine=box&&box.innerHTML.includes(OID);
+  }
+  if(e.dataset.owner||!mine||!e.textContent.includes('Sanusi Camara'))return;
+  e.dataset.owner=1;
+  let s=document.createElement('span');
+  s.innerHTML=' 👑 <span style="background:linear-gradient(135deg,#f6d365,#c9a227);color:#3a2a00;border-radius:999px;padding:2px 7px;font-size:10px;font-weight:900;vertical-align:2px">ADMIN</span>';
+  e.appendChild(s);
+ });
+}
 new MutationObserver(()=>setTimeout(ownerBadge,50)).observe(document.body,{childList:true,subtree:true});ownerBadge();
 </script>
  <script>
