@@ -719,14 +719,13 @@ let _prof=profile;profile=function(){let h=_prof();let blocked=[...blockedSet()]
  <h2 style="margin:4px 0 12px">⚙️ Settings</h2>
  <div style="display:grid;gap:10px">
  <button class="btn btn-line" data-set="account">✏️ Account management</button>
- <button class="btn btn-line" data-set="password">🔑 Change password</button>
  <button class="btn btn-line" data-set="sound">${soundOn?"🔊 Sounds: On":"🔇 Sounds: Off"}</button>
  <label class="small">Default post audience
  <select id="set-aud" class="input" style="margin-top:6px">${opts}</select></label>
  <div><b>🚫 Blocked people</b>
  ${blocked.length?blocked.map(n=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><span>${escapeHtml(nameOf(n))}</span><button class="btn btn-line btn-sm" data-set="block" data-name="${escapeHtml(nameOf(n))}">Unblock</button></div>`).join(""):'<div class="small muted" style="padding:6px 0">Nobody blocked.</div>'}
  </div>
- <button class="btn btn-line" data-action="leave">Log out</button><details style="margin-top:6px;border:1px solid #f0c9c4;border-radius:16px;padding:14px 16px;background:#fff8f7"><summary style="cursor:pointer;font-weight:800;color:#c0392b">🗑️ Delete account</summary><form id="delete-account-form" style="display:grid;gap:10px;margin-top:12px"><div class="small" style="line-height:1.5">Your account will be <b>deactivated now</b> and <b>permanently deleted after 14 days</b>. All your posts and comments will be deleted. Logging in before then cancels deletion.</div><label class="small" style="font-weight:700">Your email<input class="input" name="demail" type="email" required autocomplete="off" placeholder="you@example.com"></label><label class="small" style="font-weight:700">Re-enter your password<input class="input" name="dpass" type="password" required autocomplete="new-password" placeholder="Password"></label><label class="small" style="font-weight:700">Type DELETE to confirm<input class="input" name="dword" required placeholder="DELETE" autocomplete="off"></label><button class="btn" style="background:#c0392b;color:#fff;border-radius:999px;padding:13px;font-weight:800">Schedule deletion</button></form></details>
+ <button class="btn btn-line" data-action="leave">Log out</button><details style="display:none;margin-top:6px;border:1px solid #f0c9c4;border-radius:16px;padding:14px 16px;background:#fff8f7"><summary style="cursor:pointer;font-weight:800;color:#c0392b">🗑️ Delete account</summary><form id="delete-account-form" style="display:grid;gap:10px;margin-top:12px"><div class="small" style="line-height:1.5">Your account will be <b>deactivated now</b> and <b>permanently deleted after 14 days</b>. All your posts and comments will be deleted. Logging in before then cancels deletion.</div><label class="small" style="font-weight:700">Your email<input class="input" name="demail" type="email" required autocomplete="off" placeholder="you@example.com"></label><label class="small" style="font-weight:700">Re-enter your password<input class="input" name="dpass" type="password" required autocomplete="new-password" placeholder="Password"></label><label class="small" style="font-weight:700">Type DELETE to confirm<input class="input" name="dword" required placeholder="DELETE" autocomplete="off"></label><button class="btn" style="background:#c0392b;color:#fff;border-radius:999px;padding:13px;font-weight:800">Schedule deletion</button></form></details>
 </div></section>`;return h.replace("<h2",s+"<h2")};// stronger blocking: people, messages, profile, sending
 function blockedBy(n){if(!state.user)return false;let s=false;
  [...state.records].filter(r=>r.category==="block"&&r.author===n&&r.parent_id===state.user.id)
@@ -759,8 +758,17 @@ document.addEventListener("click",e=>{let b=e.target.closest('[data-set="dark"]'
   let H={apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl",Authorization:"Bearer "+localStorage.getItem("utg_token"),"Content-Type":"application/json"};
   let B="https://khbwlhsygcthuwktdgrv.supabase.co/rest/v1/";
    let menu=await utgForm('Account management',[
-   {k:'choice',label:'What do you want to do?',options:['Change name','Delete account'],value:'Change name'}
-   ]);if(!menu)return;
+   {k:'choice',label:'What do you want to do?',options:['Change name','Change password','Delete account'],value:'Change name'}
+   ]);if(!menu)return;   if(menu.choice==='Change password'){
+    let v=await utgForm('Change password',[{k:'cp',label:'Current password',type:'password'},{k:'np',label:'New password (at least 6 characters)',type:'password'},{k:'np2',label:'Confirm new password',type:'password'}]);if(!v)return;
+    if(v.np!==v.np2){alert("Passwords do not match.");return}
+    if(v.np===v.cp){alert("New password must be different from current password.");return}
+    if(v.np.length<6){alert("Password too short.");return}
+    let em=(JSON.parse(localStorage.getItem("utg_user")||"{}").email||"");if(!em){alert("Session error. Log in again.");return}
+    let chk=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl","Content-Type":"application/json"},body:JSON.stringify({email:em.trim(),password:v.cp})});
+    if(!chk.ok){alert("Current password is wrong. Password NOT changed.");return}
+    let r=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/auth/v1/user",{method:"PUT",headers:{apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl",Authorization:"Bearer "+localStorage.getItem("utg_token"),"Content-Type":"application/json"},body:JSON.stringify({password:v.np})});
+    alert(r.ok?"Password changed.":"Failed. Try again.");return}
    if(menu.choice==='Delete account'){
     let em0=(JSON.parse(localStorage.getItem("utg_user")||"{}").email||"");
     let d=await utgForm('Delete account',[
