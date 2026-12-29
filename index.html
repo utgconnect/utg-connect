@@ -801,6 +801,15 @@ state.records.push(rec);draw();toast(await createRecord(rec)?"Details saved":"Sa
 })();
 })();
 })();
+    document.addEventListener("click",e=>{
+let b=e.target.closest('[data-action="notif"]');
+if(!b||!b.textContent.includes("liked your post"))return;
+setTimeout(()=>{
+state.thread=null;draw();
+let p=document.getElementById("post-"+b.dataset.id);
+if(p)p.scrollIntoView({behavior:"smooth",block:"center"});
+},50);
+},true);
 </script>
 <script>
 if ('serviceWorker' in navigator) {
