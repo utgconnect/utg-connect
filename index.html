@@ -919,5 +919,33 @@ if (toggle) toggle.textContent = "New here? Create account";
   };
 })();
 </script>
+ <script>
+(function(){
+  const st=document.createElement("style");
+  st.textContent='div[style*="height:130px"]{cursor:pointer}';
+  document.head.appendChild(st);
+
+  function show(src){
+    const o=document.createElement("div");
+    o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px";
+    o.innerHTML='<img src="'+src+'" style="max-width:96vw;max-height:92vh;object-fit:contain;border-radius:12px"><span style="position:absolute;top:14px;right:20px;color:#fff;font-size:30px;font-weight:700">✕</span>';
+    o.onclick=()=>o.remove();
+    document.body.appendChild(o);
+  }
+
+  document.addEventListener("click",function(e){
+    const img=e.target.closest("img.avatar");
+    if(img&&img.clientWidth>=80){
+      e.preventDefault();e.stopPropagation();
+      show(img.src);return;
+    }
+    const cover=e.target.closest("div");
+    if(cover&&cover.style.height==="130px"&&cover.style.backgroundImage.includes("url(")){
+      const src=cover.style.backgroundImage.slice(5,-2);
+      if(src){e.preventDefault();e.stopPropagation();show(src);}
+    }
+  },true);
+})();
+</script>
  </body>
 </html>
