@@ -884,7 +884,7 @@ if (toggle) toggle.textContent = "New here? Create account";
  <script>
 (function(){
   if(!("serviceWorker" in navigator)||!("PushManager" in window))return;
-  if(Notification.permission==="granted")return;
+  if(localStorage.getItem("utg_push_done"))return;
   const b=document.createElement("button");
   b.textContent="🔔 Enable notifications";
   b.style.cssText="position:fixed;bottom:84px;right:16px;z-index:9998;background:#063d22;color:#fff;border:2px solid #c9a227;padding:12px 18px;border-radius:999px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3)";
@@ -913,7 +913,7 @@ if (toggle) toggle.textContent = "New here? Create account";
         body:JSON.stringify({user_id:user.id,endpoint:sub.endpoint,subscription:sub.toJSON()})
       });
       if(!r.ok)throw new Error(await r.text());
-      b.remove();
+      localStorage.setItem("utg_push_done","1");b.remove();
       alert("Notifications enabled ✅");
     }catch(e){alert("Failed: "+e.message);}
   };
