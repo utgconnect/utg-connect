@@ -758,8 +758,27 @@ document.addEventListener("click",e=>{let b=e.target.closest('[data-set="dark"]'
  if(act==="account"){
   let H={apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl",Authorization:"Bearer "+localStorage.getItem("utg_token"),"Content-Type":"application/json"};
   let B="https://khbwlhsygcthuwktdgrv.supabase.co/rest/v1/";
-     let old=state.user.name;
-   let v=await utgForm('Account management',[
+   let menu=await utgForm('Account management',[
+   {k:'choice',label:'What do you want to do?',options:['Change name','Delete account'],value:'Change name'}
+   ]);if(!menu)return;
+   if(menu.choice==='Delete account'){
+    let em0=(JSON.parse(localStorage.getItem("utg_user")||"{}").email||"");
+    let d=await utgForm('Delete account',[
+    {k:'email',label:'Your email. Account will be deactivated now and permanently deleted after 14 days. Logging in before then cancels deletion.',value:em0},
+    {k:'pw',label:'Re-enter your password',type:'password',placeholder:'Password'},
+    {k:'word',label:'Type DELETE to confirm',placeholder:'DELETE'}
+    ]);if(!d)return;
+    if(d.word.trim()!=="DELETE"){alert("Type DELETE exactly to confirm. Account NOT deleted.");return}
+    let big=[...groupList().filter(g=>g.owner===state.user.id&&groupMembers(g.id).size>=50),...pageList().filter(p=>p.owner===state.user.id&&pageFollowers(p.id).size>=50)];
+    if(big.length){alert("Transfer or archive first: "+big[0].name+" has 50+ members/followers");return}
+    let chk=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl","Content-Type":"application/json"},body:JSON.stringify({email:d.email.trim(),password:d.pw})});
+    if(!chk.ok){alert("Password check failed. Account NOT deleted.");return}
+    let when=new Date(Date.now()+14*864e5);
+    let rec={record_type:"comment",record_id:"del"+Date.now(),author:state.user.id,role:state.user.role,category:"account-delete",body:when.toISOString(),parent_id:"",created_at:new Date().toISOString()};
+    if(!await createRecord(rec)){alert("Could not schedule deletion, try again");return}
+    alert("Your account is scheduled for permanent deletion on "+when.toDateString()+". Logging in before then cancels deletion.");
+    localStorage.removeItem("utg_user");localStorage.removeItem("utg_token");location.reload();return}     let old=state.user.name;
+   let v=await utgForm('Change name',[
    {k:'nn',label:'Your name',value:old},
    {k:'pw',label:'Enter your current password to confirm the name change',type:'password',placeholder:'Current password'}
    ]);if(!v)return;
