@@ -5,7 +5,7 @@ self.addEventListener("fetch",e=>{
   const url=new URL(e.request.url);
   if(url.pathname.includes("/storage/v1/object/public/")){
     e.respondWith(
-      caches.open("utg-media-v2").then(async cache=>{
+      caches.open("utg-media-v3").then(async cache=>{
         const hit=await cache.match(e.request);
         if(hit)return hit;
         const res=await fetch(e.request);
