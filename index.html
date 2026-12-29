@@ -786,7 +786,7 @@ document.addEventListener("click",e=>{let b=e.target.closest('[data-set="dark"]'
    parent_id:name,created_at:new Date().toISOString()};
   state.records.push(rec);draw();await createRecord(rec);
   toast(blocked?"Unblocked "+name:"Blocked "+name);draw();return}
- if(act==="password"){let np=prompt("Enter your new password (at least 6 characters)");
+ if(act==="password"){let v=await utgForm('Change password',[{k:'np',label:'New password (at least 6 characters)',type:'password'},{k:'np2',label:'Confirm new password',type:'password'}]);if(!v)return;let np=v.np;if(np!==v.np2){alert("Passwords do not match.");return}
   if(!np)return;if(np.length<6){alert("Password too short.");return}
   let r=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/auth/v1/user",
    {method:"PUT",headers:{apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl",
