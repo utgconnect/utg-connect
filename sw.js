@@ -1,5 +1,5 @@
 self.addEventListener("install",e=>self.skipWaiting());
-self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
+self.addEventListener("activate",e=>e.waitUntil((async()=>{   const keys=await caches.keys();   await Promise.all(keys.filter(k=>k!=="utg-media-v3").map(k=>caches.delete(k)));   await clients.claim(); })()));
 self.addEventListener("fetch",e=>{
   if(e.request.method!=="GET")return;
   const url=new URL(e.request.url);
@@ -16,9 +16,8 @@ self.addEventListener("fetch",e=>{
     return;
   }
   if(url.origin===location.origin){
-    e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));
-  }
-});
+    e.respondWith(fetch(e.request,{cache:(e.request.mode==="navigate"||url.pathname.endsWith("index.html")||url.pathname.endsWith("/"))?"no-cache":"default"}).catch(()=>caches.match(e.request)));  }
+}});
 self.addEventListener("push",e=>{
   let d={};
   try{d=e.data.json();}catch(_){d={title:"UTG Connect",body:e.data?e.data.text():"You have a new message"};}
