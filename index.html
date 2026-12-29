@@ -758,12 +758,15 @@ document.addEventListener("click",e=>{let b=e.target.closest('[data-set="dark"]'
  if(act==="account"){
   let H={apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl",Authorization:"Bearer "+localStorage.getItem("utg_token"),"Content-Type":"application/json"};
   let B="https://khbwlhsygcthuwktdgrv.supabase.co/rest/v1/";
-  let choice=prompt("Type 1 to change your name");
-  if(choice==="1"){
-    let old=state.user.name;
-    let nn=prompt("Enter your new name",old);
-    if(!nn||nn.trim().length<2||nn.trim()===old)return;
-    nn=nn.trim();let em=(JSON.parse(localStorage.getItem("utg_user")||"{}").email||"");if(!em){alert("Session error. Log in again.");return}let pw=prompt("Enter your password");if(!pw)return;let chk=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl","Content-Type":"application/json"},body:JSON.stringify({email:em.trim(),password:pw})});if(!chk.ok){alert("Password check failed. Name NOT changed.");return}
+     let old=state.user.name;
+   let v=await utgForm('Account management',[
+   {k:'nn',label:'Your name',value:old},
+   {k:'pw',label:'Enter your password to confirm',type:'password'}
+   ]);if(!v)return;
+   let nn=v.nn.trim();if(nn.length<2||nn===old)return;
+   let em=(JSON.parse(localStorage.getItem("utg_user")||"{}").email||"");if(!em){alert("Session error. Log in again.");return}
+   let pw=v.pw;if(!pw)return;
+   let chk=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl","Content-Type":"application/json"},body:JSON.stringify({email:em.trim(),password:pw})});if(!chk.ok){alert("Password check failed. Name NOT changed.");return}
     let r=await fetch(B+"profiles?id=eq."+state.user.id,{method:"PATCH",headers:H,body:JSON.stringify({full_name:nn})});
     if(!r.ok){alert("Name change failed.");return}
     await fetch(B+"records?author=eq."+encodeURIComponent(old),{method:"PATCH",headers:H,body:JSON.stringify({author:nn})});
@@ -773,7 +776,6 @@ document.addEventListener("click",e=>{let b=e.target.closest('[data-set="dark"]'
     let u=JSON.parse(localStorage.getItem("utg_user")||"{}");u.fullName=nn;
     localStorage.setItem("utg_user",JSON.stringify(u));
     draw();alert("Name changed to "+nn);return;
-  }
   
   return}if(act==="sound"){let on=localStorage.getItem("utg_sound")!=="0";
   localStorage.setItem("utg_sound",on?"0":"1");draw();return}
