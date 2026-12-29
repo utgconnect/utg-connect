@@ -1097,5 +1097,20 @@ save.onclick=()=>{let out={};fields.forEach(f=>out[f.k]=inputs[f.k].value.trim()
 function ownerBadge(){let me={};try{me=JSON.parse(localStorage.getItem('utg_user')||'{}')}catch(e){}if(me.email!=='sanusicmr@gmail.com')return;document.querySelectorAll('button,h1,.name,.n').forEach(e=>{let mine=e.dataset.id===me.id||e.classList.contains('name');if(e.dataset.owner||!mine||!e.textContent.includes('Sanusi Camara'))return;e.dataset.owner=1;let s=document.createElement('span');s.innerHTML=' 👑 <span style="background:linear-gradient(135deg,#f6d365,#c9a227);color:#3a2a00;border-radius:999px;padding:2px 7px;font-size:10px;font-weight:900;vertical-align:2px">ADMIN</span>';e.appendChild(s)})}
 new MutationObserver(()=>setTimeout(ownerBadge,50)).observe(document.body,{childList:true,subtree:true});ownerBadge();
 </script>
+ <script>
+async function onlineNow(){
+ let me={};try{me=JSON.parse(localStorage.getItem('utg_user')||'{}')}catch(e){}
+ let token=localStorage.getItem('utg_token');if(!me.id||!token)return;
+ let H={apikey:'sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl',Authorization:'Bearer '+token,'Content-Type':'application/json'};
+ await fetch('https://khbwlhsygcthuwktdgrv.supabase.co/rest/v1/profiles?id=eq.'+me.id,{method:'PATCH',headers:H,body:JSON.stringify({last_seen:new Date().toISOString()})});
+ let r=await fetch('https://khbwlhsygcthuwktdgrv.supabase.co/rest/v1/profiles?select=full_name,last_seen&last_seen=not.is.null&order=last_seen.desc',{headers:H});
+ if(!r.ok)return;let rows=await r.json();
+ let on=rows.filter(p=>Date.now()-new Date(p.last_seen)<120000);
+ let box=document.getElementById('online-box');
+ if(!box){box=document.createElement('div');box.id='online-box';box.style.cssText='position:fixed;left:14px;bottom:14px;z-index:9999;background:#fff;border:1px solid #ddd;border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.18);font:600 13px Roboto,sans-serif;max-width:220px';document.body.appendChild(box)}
+ box.innerHTML='🟢 Online now ('+on.length+')'+(on.length?'<div style="margin-top:6px;font-weight:500">'+on.map(p=>'<div>🟢 '+p.full_name.replace(/</g,'&lt;')+'</div>').join('')+'</div>':'');
+}
+onlineNow();setInterval(onlineNow,30000);
+</script>
  </body>
 </html>
