@@ -814,7 +814,9 @@ if(p)p.scrollIntoView({behavior:"smooth",block:"center"});
 </script>
 <script>
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js');
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+  let swReloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swReloaded||sessionStorage.getItem('utg_sw_reload'))return;swReloaded=true;sessionStorage.setItem('utg_sw_reload','1');location.reload();});}
 }
 </script>
  <script>
