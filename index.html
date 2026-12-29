@@ -1103,14 +1103,32 @@ async function onlineNow(){
  let token=localStorage.getItem('utg_token');if(!me.id||!token)return;
  let H={apikey:'sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl',Authorization:'Bearer '+token,'Content-Type':'application/json'};
  await fetch('https://khbwlhsygcthuwktdgrv.supabase.co/rest/v1/profiles?id=eq.'+me.id,{method:'PATCH',headers:H,body:JSON.stringify({last_seen:new Date().toISOString()})});
- let r=await fetch('https://khbwlhsygcthuwktdgrv.supabase.co/rest/v1/profiles?select=full_name,last_seen&last_seen=not.is.null&order=last_seen.desc',{headers:H});
+ let r=await fetch('https://khbwlhsygcthuwktdgrv.supabase.co/rest/v1/profiles?select=full_name,avatar_url,last_seen&last_seen=not.is.null&order=last_seen.desc',{headers:H});
  if(!r.ok)return;let rows=await r.json();
  let on=rows.filter(p=>Date.now()-new Date(p.last_seen)<120000);
- let box=document.getElementById('online-box');
- if(!box){box=document.createElement('div');box.id='online-box';box.style.cssText='position:fixed;left:14px;bottom:14px;z-index:9999;background:#fff;border:1px solid #ddd;border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.18);font:600 13px Roboto,sans-serif;max-width:220px';document.body.appendChild(box)}
- box.innerHTML='🟢 Online now ('+on.length+')'+(on.length?'<div style="margin-top:6px;font-weight:500">'+on.map(p=>'<div>🟢 '+p.full_name.replace(/</g,'&lt;')+'</div>').join('')+'</div>':'');
+ window._onlineNames=on.map(p=>p.full_name);
+ let title=[...document.querySelectorAll('h1')].find(e=>e.textContent.trim()==='Messages');
+ if(title&&on.length){
+  let key=on.map(p=>p.full_name).join('|');
+  let strip=document.getElementById('online-strip');
+  if(!strip||strip.dataset.key!==key){
+   if(strip)strip.remove();
+   strip=document.createElement('div');strip.id='online-strip';strip.dataset.key=key;
+   strip.style.cssText='display:flex;gap:16px;overflow-x:auto;padding:6px 2px 14px';
+   strip.innerHTML=on.map(p=>'<button data-action="chat" data-id="'+p.full_name.replace(/"/g,'&quot;')+'" style="background:none;border:0;cursor:pointer;text-align:center;flex:0 0 auto"><span style="position:relative;display:inline-block">'+(p.avatar_url?'<img src="'+p.avatar_url+'" style="width:58px;height:58px;border-radius:50%;object-fit:cover">':'<span style="width:58px;height:58px;border-radius:50%;background:#0B5D3B;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px">'+p.full_name[0]+'</span>')+'<span style="position:absolute;right:1px;bottom:1px;width:15px;height:15px;border-radius:50%;background:#31a24c;border:2px solid #fff"></span></span><div style="font:600 12px Roboto,sans-serif;margin-top:4px;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+p.full_name.split(' ')[0].replace(/</g,'&lt;')+'</div></button>').join('');
+   title.after(strip);
+  }
+ }
+ document.querySelectorAll('button[data-action="chat"]').forEach(b=>{
+  if(b.closest('#online-strip')||b.dataset.dot||!window._onlineNames.includes(b.dataset.id))return;
+  let av=b.querySelector('.avatar');if(!av)return;b.dataset.dot=1;
+  let wrap=document.createElement('span');wrap.style.cssText='position:relative;display:inline-block;flex:0 0 auto';
+  av.before(wrap);wrap.appendChild(av);
+  let d=document.createElement('span');d.style.cssText='position:absolute;right:0;bottom:0;width:13px;height:13px;border-radius:50%;background:#31a24c;border:2px solid #fff';wrap.appendChild(d);
+ });
 }
 onlineNow();setInterval(onlineNow,30000);
+new MutationObserver(()=>{if(window._onlineNames)setTimeout(onlineNow,300)}).observe(document.body,{childList:true});
 </script>
  </body>
 </html>
