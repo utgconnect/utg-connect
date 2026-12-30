@@ -1194,7 +1194,7 @@ new MutationObserver(addButtons).observe(document.body,{childList:true,subtree:t
 <div style="display:flex;gap:8px;padding:12px;background:#fff"><input id="aiInput" placeholder="Ask UTG AI..." style="flex:1;border:1px solid #ddd;border-radius:999px;padding:13px 16px;outline:none"><button id="aiSend" style="border:0;background:#0a7a42;color:#fff;width:50px;height:50px;border-radius:50%;font-size:20px;cursor:pointer">➤</button></div>
 </div>
 <script>
-(function(){var KEY="AQ.Ab8RN6KCII0tiWu1BFQODFhgPBJJJZpiFI1yCBEVhLgmb-SgxQ";var hist=[];var box=document.getElementById("aiBox"),msgs=document.getElementById("aiMsgs"),inp=document.getElementById("aiInput");
+(function(){var KEY="AQ.Ab8RN6Ldyc6ujyZ0vUjMdkwDK5Cwr-eTZtsufhllBSIbVc9I0Q";var hist=[];var box=document.getElementById("aiBox"),msgs=document.getElementById("aiMsgs"),inp=document.getElementById("aiInput");
 function bubble(t,mine){var d=document.createElement("div");d.textContent=t;d.style.cssText="max-width:82%;padding:11px 14px;border-radius:18px;line-height:1.45;white-space:pre-wrap;"+(mine?"align-self:flex-end;background:#0a7a42;color:#fff;border-bottom-right-radius:5px":"align-self:flex-start;background:#fff;color:#123;border-bottom-left-radius:5px");msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
 document.getElementById("aiBtn").onclick=function(){box.style.display="flex";if(!hist.length)bubble("Hello! I am UTG AI. Ask me about studies, campus life, or anything else.",false)};
 document.getElementById("aiClose").onclick=function(){box.style.display="none"};
