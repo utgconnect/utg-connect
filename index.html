@@ -1187,5 +1187,21 @@ f.before(d)}
 new MutationObserver(addButtons).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
- </body>
+ <button id="aiBtn" style="position:fixed;right:16px;bottom:92px;z-index:9998;width:56px;height:56px;border:0;border-radius:50%;background:#0a7a42;color:#fff;font-size:26px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer">🤖</button>
+<div id="aiBox" style="display:none;position:fixed;inset:0;z-index:9999;background:#e7f4ec;flex-direction:column">
+<div style="background:#0a7a42;color:#fff;padding:16px;display:flex;align-items:center;gap:10px"><button id="aiClose" style="border:0;background:none;color:#fff;font-size:22px;cursor:pointer">←</button><div><div style="font-weight:900">UTG AI</div><div style="font-size:12px;opacity:.85">Ask me anything</div></div></div>
+<div id="aiMsgs" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px"></div>
+<div style="display:flex;gap:8px;padding:12px;background:#fff"><input id="aiInput" placeholder="Ask UTG AI..." style="flex:1;border:1px solid #ddd;border-radius:999px;padding:13px 16px;outline:none"><button id="aiSend" style="border:0;background:#0a7a42;color:#fff;width:50px;height:50px;border-radius:50%;font-size:20px;cursor:pointer">➤</button></div>
+</div>
+<script>
+(function(){var KEY="PASTE_YOUR_KEY_HERE";var hist=[];var box=document.getElementById("aiBox"),msgs=document.getElementById("aiMsgs"),inp=document.getElementById("aiInput");
+function bubble(t,mine){var d=document.createElement("div");d.textContent=t;d.style.cssText="max-width:82%;padding:11px 14px;border-radius:18px;line-height:1.45;white-space:pre-wrap;"+(mine?"align-self:flex-end;background:#0a7a42;color:#fff;border-bottom-right-radius:5px":"align-self:flex-start;background:#fff;color:#123;border-bottom-left-radius:5px");msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+document.getElementById("aiBtn").onclick=function(){box.style.display="flex";if(!hist.length)bubble("Hello! I am UTG AI. Ask me about studies, campus life, or anything else.",false)};
+document.getElementById("aiClose").onclick=function(){box.style.display="none"};
+function send(){var q=inp.value.trim();if(!q)return;inp.value="";bubble(q,true);hist.push({role:"user",parts:[{text:q}]});var t=bubble("UTG AI is typing...",false);
+fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:"You are UTG AI, a friendly assistant for University of The Gambia students inside the UTG Connect app. Be helpful and concise."}]},contents:hist})}).then(function(r){return r.json()}).then(function(j){var a=j.candidates&&j.candidates[0].content.parts.map(function(p){return p.text}).join("");if(!a)throw 0;t.textContent=a;hist.push({role:"model",parts:[{text:a}]})}).catch(function(){t.textContent="Sorry, I could not answer. Check your connection and try again."})}
+document.getElementById("aiSend").onclick=send;inp.onkeydown=function(e){if(e.key==="Enter")send()}})();
+</script>
+</body>
+</body>
 </html>
