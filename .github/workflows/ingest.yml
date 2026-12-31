@@ -1,0 +1,23 @@
+name: Ingest BVSc
+on: workflow_dispatch
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Convert doc to text
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y antiword catdoc
+          antiword "BVSc. Bachelor of Veterinary Science Curriculum.doc" > bvsc.txt || catdoc "BVSc. Bachelor of Veterinary Science Curriculum.doc" > bvsc.txt
+          wc -w bvsc.txt
+          head -c 500 bvsc.txt
+      - name: Embed and insert
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/ingest.mjs
