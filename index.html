@@ -1199,8 +1199,42 @@ document.getElementById("aiBtn").onclick=function(){box.style.display="flex";if(
 document.getElementById("aiClose").onclick=function(){box.style.display="none"};
             var btn=document.getElementById("aiBtn"),drag=false,moved=false,sx,sy,ox,oy;btn.style.touchAction="none";btn.addEventListener("pointerdown",function(e){drag=true;moved=false;sx=e.clientX;sy=e.clientY;var r=btn.getBoundingClientRect();ox=r.left;oy=r.top;btn.setPointerCapture(e.pointerId)});btn.addEventListener("pointermove",function(e){if(!drag)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(moved){btn.style.left=Math.max(5,Math.min(innerWidth-110,ox+dx))+"px";btn.style.top=Math.max(5,Math.min(innerHeight-60,oy+dy))+"px";btn.style.right="auto";btn.style.bottom="auto"}});btn.addEventListener("pointerup",function(){drag=false;if(moved)setTimeout(function(){moved=false},50)});btn.addEventListener("click",function(e){if(moved){e.stopImmediatePropagation();e.preventDefault()}},true);
 function send(){var q=inp.value.trim();if(!q)return;inp.value="";bubble(q,true);hist.push({role:"user",content:q});var t=bubble("UTG AI is typing...",false);
-fetch("https://utg-ai.sanusicmr.workers.dev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai/gpt-oss-120b",messages:[hist[0]].concat(hist.slice(1).slice(-6)),max_tokens:350,reasoning_effort:"low",temperature:0.3})}).then(function(r){return r.json()}).then(function(j){var a=j.choices&&j.choices[0].message.content;if(!a){t.textContent="Error: "+JSON.stringify(j.error||j);return}a=a.replace(/\*/g,"");t.textContent=a;hist.push({role:"assistant",content:a})}).catch(function(){t.textContent="Sorry, I could not answer. Check your connection and try again."})}
-document.getElementById("aiSend").onclick=send;inp.onkeydown=function(e){if(e.key==="Enter")send()}})();
+var models = [
+  "openai/gpt-oss-120b",
+  "llama-3.3-70b-versatile",
+  "llama-3.1-8b-instant"
+];
+
+function ask(i) {
+  i = i || 0;
+  if (i >= models.length) {
+    t.textContent = "UTG AI is busy right now. Please try again in a few minutes.";
+    return;
+  }
+
+  fetch("https://utg-ai.sanusicmr.workers.dev", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      model: models[i],
+      messages: [hist[0]].concat(hist.slice(1).slice(-6)),
+      max_tokens: 350,
+      reasoning_effort: "low",
+      temperature: 0.3
+    })
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(j){
+    var a = j.choices && j.choices[0].message.content;
+    if (!a) { ask(i + 1); return; }
+    a = a.replace(/\*/g, "");
+    t.textContent = a;
+    hist.push({role: "assistant", content: a});
+  })
+  .catch(function(){ ask(i + 1); });
+}
+
+ask(0);document.getElementById("aiSend").onclick=send;inp.onkeydown=function(e){if(e.key==="Enter")send()}})();
 </script>
 </body>
 </body>
