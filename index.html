@@ -1233,8 +1233,9 @@ function ask(i) {
   })
   .catch(function(){ ask(i + 1); });
 }
-
-ask(0);document.getElementById("aiSend").onclick=send;inp.onkeydown=function(e){if(e.key==="Enter")send()}})();
+ask(0);
+}
+document.getElementById("aiSend").onclick=send;inp.onkeydown=function(e){if(e.key==="Enter")send()}})();
 </script>
 </body>
 </body>
