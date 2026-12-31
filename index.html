@@ -1237,6 +1237,28 @@ ask(0);
 }
 document.getElementById("aiSend").onclick=send;inp.onkeydown=function(e){if(e.key==="Enter")send()}})();
 </script>
-</body>
+<script>
+(function(){
+  const inp = document.querySelector('input[placeholder*="Ask UTG AI"], textarea[placeholder*="Ask UTG AI"]');
+  if(!inp) return;
+  const bar = document.createElement('div');
+  bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;padding:8px 0;';
+  ['Check my eligibility','Help','Contact','Apply'].forEach(function(text){
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = text;
+    btn.style.cssText = 'padding:8px 12px;border-radius:999px;border:1px solid #ccc;background:#fff;cursor:pointer;font-size:14px;';
+    btn.onclick = function(){
+      inp.value = text;
+      inp.dispatchEvent(new Event('input',{bubbles:true}));
+      const send = document.getElementById('aiSend') || inp.parentElement.querySelector('button');
+      if(send) send.click();
+    };
+    bar.appendChild(btn);
+  });
+  inp.parentElement.parentElement.insertBefore(bar, inp.parentElement);
+})();
+</script>
+ </body>
 </body>
 </html>
